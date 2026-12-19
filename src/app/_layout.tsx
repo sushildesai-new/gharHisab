@@ -13,9 +13,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { startSessionListener } from '@/features/auth/session';
 import { colors } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
+startSessionListener();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({

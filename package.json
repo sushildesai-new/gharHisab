@@ -59,7 +59,9 @@
     "lint": "expo lint",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "db:types": "supabase gen types typescript --local > src/types/database.ts",
+    "db:test": "supabase test db"
   },
   "private": true,
   "jest": {

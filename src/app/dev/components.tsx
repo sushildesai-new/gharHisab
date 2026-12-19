@@ -103,7 +103,7 @@ export default function ComponentsPreview() {
       <ConfirmSheet
         visible={sheet}
         title="Mark Mon, 6 Jul as absent?"
-        body="Lakshmi will be told. ₹161.29 will be taken off this month unless she raises a concern."
+        body="Lakshmi will be told. ₹161.29 will be taken off this month unless they raise a concern."
         confirmLabel="Mark absent"
         cancelLabel={t('common.cancel')}
         onConfirm={() => setSheet(false)}

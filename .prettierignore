@@ -2,3 +2,4 @@ node_modules
 .expo
 supabase/.temp
 claude-docs
+src/types/database.ts

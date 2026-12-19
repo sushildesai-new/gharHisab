@@ -1,55 +1,26 @@
-import { router } from 'expo-router';
-import { HandCoins } from 'lucide-react-native';
+import { Redirect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
 
-import { Button, Screen, Text } from '@/components/ui';
-import { colors, radius, space } from '@/theme/tokens';
+import { Loading, LoadError } from '@/components/ui';
+import { useAuthStatus } from '@/features/auth/api';
 
-/** Welcome screen. In P1 "Get started" goes to phone sign-in. */
-export default function Welcome() {
+/** Entry point: sends the user to the right place for where they are in sign-in. */
+export default function Index() {
   const { t } = useTranslation();
-  return (
-    <Screen
-      scroll={false}
-      footer={
-        <>
-          <Button label={t('welcome.getStarted')} onPress={() => {}} />
-          {__DEV__ ? (
-            <Button
-              label={t('dev.componentsTitle')}
-              variant="tertiary"
-              onPress={() => router.push('/dev/components')}
-            />
-          ) : null}
-        </>
-      }
-    >
-      <View style={styles.center}>
-        <View style={styles.logo}>
-          <HandCoins size={36} strokeWidth={1.75} color={colors.primary} />
-        </View>
-        <Text variant="heading" align="center">
-          {t('common.appName')}
-        </Text>
-        <Text variant="body" muted align="center" style={styles.tagline}>
-          {t('welcome.tagline')}
-        </Text>
-      </View>
-    </Screen>
-  );
-}
+  const { status, profile, retry } = useAuthStatus();
 
-const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md },
-  logo: {
-    width: 72,
-    height: 72,
-    borderRadius: radius.lg,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: space.sm,
-  },
-  tagline: { maxWidth: 300 },
-});
+  switch (status) {
+    case 'loading':
+      return <Loading />;
+    case 'error':
+      return <LoadError message={t('errors.loadFailed')} retryLabel={t('common.retry')} onRetry={retry} />;
+    case 'signedOut':
+      return <Redirect href="/welcome" />;
+    case 'needsName':
+      return <Redirect href="/onboarding/name" />;
+    case 'needsRole':
+      return <Redirect href="/onboarding/role" />;
+    case 'ready':
+      return <Redirect href={profile?.default_view === 'helper' ? '/helper' : '/owner'} />;
+  }
+}

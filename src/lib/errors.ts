@@ -1,0 +1,38 @@
+import type { TFunction } from 'i18next';
+
+/** Error codes raised by our database functions (private.raise_error). */
+const KNOWN_CODES = [
+  'not_authenticated',
+  'invalid_name',
+  'invalid_phone',
+  'cannot_invite_self',
+  'work_type_other_required',
+  'invalid_start_date',
+  'invalid_salary',
+  'invalid_payment_day',
+  'invalid_weekly_off',
+  'too_many_invitations',
+  'already_added',
+  'invitation_not_found',
+  'invitation_not_pending',
+  'invitation_expired',
+  'not_found',
+] as const;
+export type ErrorCode = (typeof KNOWN_CODES)[number];
+
+function messageOf(error: unknown): string {
+  if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
+    return error.message;
+  }
+  return '';
+}
+
+/** A short, translated, user-facing message for any error. Never shows raw server text. */
+export function errorMessage(t: TFunction, error: unknown): string {
+  const msg = messageOf(error);
+  if ((KNOWN_CODES as readonly string[]).includes(msg)) return t(`errors.${msg as ErrorCode}`);
+  if (/network|fetch/i.test(msg)) return t('errors.network');
+  if (/token has expired|invalid/i.test(msg) && /otp|token/i.test(msg)) return t('errors.wrong_code');
+  if (/rate limit|too many|security purposes/i.test(msg)) return t('errors.slow_down');
+  return t('errors.generic');
+}

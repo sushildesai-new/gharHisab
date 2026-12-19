@@ -1,6 +1,7 @@
 export { AppHeader } from './AppHeader';
 export { Button, type ButtonProps } from './Button';
 export { Card } from './Card';
+export { Chip } from './Chip';
 export { ConfirmSheet } from './ConfirmSheet';
 export { EmptyState } from './EmptyState';
 export { Input, type InputProps } from './Input';
@@ -9,3 +10,4 @@ export { MoneyText } from './MoneyText';
 export { Screen } from './Screen';
 export { StatusPill, type PillKind } from './StatusPill';
 export { Text, type TextProps } from './Text';
+export { Loading, LoadError } from './Loading';

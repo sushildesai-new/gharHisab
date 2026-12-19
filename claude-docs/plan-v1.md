@@ -302,12 +302,13 @@ Each result has `explanation[]` lines (i18n keys + params), e.g. *"₹5,000 ÷ 3
 - [ ] Salary engine + all tests T1–T25 (pure TS, can be built first)
 - [ ] CI pipeline
 
-**P1 — Auth & relationships**
-- [ ] Phone OTP screens (test numbers), session persistence, profile setup, role choice
-- [ ] Migrations 0001–0003 + RLS + invitation RPCs
-- [ ] Add helper flow → invitation; helper sees and accepts/declines; employment active
-- [ ] Owner Helpers list / Helper Houses list (basic)
-- [ ] pgTAP isolation suite
+**P1 — Auth & relationships** ✅ (2026-12-19)
+- [x] Phone OTP screens (test numbers), session persistence, profile setup, role choice
+- [x] Migrations (foundation, employments, RLS, invitation RPCs) + notifications/audit tables
+- [x] Add helper flow → invitation; helper sees and accepts/declines; employment active
+- [x] Owner Helpers list / Helper Houses list (basic), Activity tab, Profile (switch view, sign out)
+- [x] pgTAP isolation suite (49 tests)
+- Added rule (not in ver-1): an employment's start date must be between the 1st of last month and 90 days ahead, to match the D5 edit window. Confirm with the product owner.
 
 **P2 — Agreements**
 - [ ] Agreement form (salary, weekly off, start, payment day) with a plain-language review screen
