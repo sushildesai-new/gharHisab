@@ -1,56 +1,31 @@
-# Welcome to your Expo app 👋
+# GharHisab
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Salary, leave and payments for households and their domestic helpers.
+Product spec: `claude-docs/ver-1.md` · Build plan and decisions: `claude-docs/plan-v1.md`.
 
-## Get started
+## Stack
+Expo (SDK 58) + TypeScript + Expo Router · Supabase (Postgres, phone auth, RLS) · Jest + pgTAP.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+## Run locally
 ```bash
-npm run reset-project
+npm install
+supabase start                 # needs OrbStack/Docker running
+cp .env.example .env.local     # fill EXPO_PUBLIC_SUPABASE_ANON_KEY from `supabase status`
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Dev phone logins (local only, code `123456`): `+91 90000 00001` (owner A), `+91 90000 00002` (owner B), `+91 90000 00003` (helper).
+Supabase Studio: http://127.0.0.1:54323
 
-### Other setup steps
+## Checks
+```bash
+npm run typecheck && npx expo lint && npm test   # app
+supabase test db                                 # database (pgTAP)
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Layout
+- `src/domain/`: pure business logic (salary engine, calendar). No React, no Supabase.
+- `src/features/`: feature code (API calls, hooks, feature components).
+- `src/components/ui/`: design-system components. `src/theme/tokens.ts`: colours, type, spacing.
+- `src/app/`: routes (Expo Router). Keep screens thin.
+- `supabase/`: config, migrations, pgTAP tests.
