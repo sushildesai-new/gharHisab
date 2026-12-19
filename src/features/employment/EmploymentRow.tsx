@@ -21,7 +21,14 @@ function Initial({ name }: { name: string }) {
 }
 
 /** One helper (owner view) or one house (helper view) in a list. */
-export function EmploymentRow({ employment: e }: { employment: MyEmployment }) {
+export function EmploymentRow({
+  employment: e,
+  waiting = 0,
+}: {
+  employment: MyEmployment;
+  /** Leave requests and concerns waiting for my answer (owner view). */
+  waiting?: number;
+}) {
   const { t } = useTranslation();
   const work = workTypeLabel(t, e.workType, e.workTypeOther);
   const salary =
@@ -52,6 +59,8 @@ export function EmploymentRow({ employment: e }: { employment: MyEmployment }) {
       trailing={
         e.status === 'invited' ? (
           <StatusPill kind="pending" label={t('employment.invited')} />
+        ) : waiting > 0 ? (
+          <StatusPill kind="pending" label={t('employment.needsAnswer', { count: waiting })} />
         ) : e.status === 'ended' ? (
           <StatusPill kind="not_employed" label={t('employment.ended')} />
         ) : null

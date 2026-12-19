@@ -105,3 +105,33 @@ export function describeMonth(args: {
     }),
   );
 }
+
+/** Every date from `start` to `end`, inclusive. */
+export function datesBetween(start: ISODate, end: ISODate): ISODate[] {
+  const out: ISODate[] = [];
+  const d = new Date(`${start}T00:00:00Z`);
+  const last = new Date(`${end}T00:00:00Z`);
+  while (d <= last) {
+    out.push(d.toISOString().slice(0, 10));
+    d.setUTCDate(d.getUTCDate() + 1);
+  }
+  return out;
+}
+
+/**
+ * How many days of a leave request count as leave (rule D4): scheduled workdays only.
+ * Weekly offs and days outside the employment are not leave days.
+ */
+export function countLeaveDays(args: {
+  start: ISODate;
+  end: ISODate;
+  employment: EmploymentPeriod;
+  agreements: readonly AgreementVersion[];
+}): number {
+  if (compareDates(args.end, args.start) < 0) return 0;
+  return datesBetween(args.start, args.end).filter((date) => {
+    if (!isEmployedOn(args.employment, date)) return false;
+    const a = agreementOn(args.agreements, date);
+    return !!a && !(a.weeklyOffDays as readonly number[]).includes(dayOfWeek(date));
+  }).length;
+}

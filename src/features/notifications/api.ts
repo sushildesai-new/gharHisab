@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { format, parseISO } from 'date-fns';
 import type { TFunction } from 'i18next';
 
 import { useUserId } from '@/features/auth/session';
@@ -49,15 +50,34 @@ const KNOWN = [
   'agreement_accepted',
   'agreement_declined',
   'agreement_withdrawn',
+  'absence_recorded',
+  'absence_removed',
+  'owner_day_off',
+  'concern_raised',
+  'leave_requested',
+  'leave_approved',
+  'leave_rejected',
+  'leave_cancelled',
 ] as const;
 type KnownType = (typeof KNOWN)[number];
 
+const day = (d: unknown) => (typeof d === 'string' ? format(parseISO(d), 'd MMM') : '');
+
 /** The sentence shown for a notification, in the reader's language. */
 export function notificationText(t: TFunction, n: AppNotification): string {
-  const params = (n.params ?? {}) as Record<string, string>;
-  if ((KNOWN as readonly string[]).includes(n.type)) {
-    return t(`notifications.${n.type as KnownType}`, { name: params.helper_name ?? '' });
+  const p = (n.params ?? {}) as Record<string, unknown>;
+  const vars = {
+    name: typeof p.helper_name === 'string' ? p.helper_name : '',
+    date: day(p.date),
+    range: p.start && p.end ? (p.start === p.end ? day(p.start) : `${day(p.start)} – ${day(p.end)}`) : '',
+  };
+  if (n.type === 'concern_resolved') {
+    return t(
+      p.kept_absent ? 'notifications.concern_resolved_absent' : 'notifications.concern_resolved_present',
+      vars,
+    );
   }
+  if ((KNOWN as readonly string[]).includes(n.type)) return t(`notifications.${n.type as KnownType}`, vars);
   return t('notifications.generic');
 }
 

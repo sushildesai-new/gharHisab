@@ -8,6 +8,10 @@ import type { AppNotification } from './api';
  */
 export function notificationTarget(n: AppNotification, role: 'owner' | 'helper'): Href | null {
   const emp = n.employment_id;
+  const params = (n.params ?? {}) as Record<string, unknown>;
+  const date = typeof params.date === 'string' ? params.date : undefined;
+  const dayParams = emp ? (date ? { employmentId: emp, date } : { employmentId: emp }) : null;
+
   if (role === 'helper') {
     switch (n.type) {
       case 'invitation_received':
@@ -18,9 +22,17 @@ export function notificationTarget(n: AppNotification, role: 'owner' | 'helper')
         return emp
           ? { pathname: '/helper/house/[employmentId]/review-terms', params: { employmentId: emp } }
           : null;
+      case 'absence_recorded':
+      case 'absence_removed':
+      case 'owner_day_off':
+      case 'concern_resolved':
+        return dayParams ? { pathname: '/helper/house/[employmentId]/attendance', params: dayParams } : null;
       default:
         return emp ? { pathname: '/helper/house/[employmentId]', params: { employmentId: emp } } : null;
     }
+  }
+  if (n.type === 'concern_raised' && dayParams) {
+    return { pathname: '/owner/helper/[employmentId]/attendance', params: dayParams };
   }
   return emp ? { pathname: '/owner/helper/[employmentId]', params: { employmentId: emp } } : null;
 }

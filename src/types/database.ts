@@ -49,6 +49,76 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"attendance_concerns": {
+                  Row: {
+                    "created_at": string,"exception_id": string,"id": string,"message": string | null,"raised_by": string,"resolution": Database["public"]['Enums']["concern_resolution"] | null,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"status": Database["public"]['Enums']["concern_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"exception_id": string,"id"?: string,"message"?: string | null,"raised_by": string,"resolution"?: Database["public"]['Enums']["concern_resolution"] | null,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: Database["public"]['Enums']["concern_status"]
+                  }
+                  Update: {
+                    "created_at"?: string,"exception_id"?: string,"id"?: string,"message"?: string | null,"raised_by"?: string,"resolution"?: Database["public"]['Enums']["concern_resolution"] | null,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: Database["public"]['Enums']["concern_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attendance_concerns_exception_id_fkey"
+      columns: ["exception_id"]
+isOneToOne: false
+      referencedRelation: "attendance_exceptions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_concerns_raised_by_fkey"
+      columns: ["raised_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_concerns_resolved_by_fkey"
+      columns: ["resolved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"attendance_exceptions": {
+                  Row: {
+                    "created_at": string,"employment_id": string,"id": string,"kind": Database["public"]['Enums']["exception_kind"],"leave_request_id": string | null,"marked_by": string,"note": string | null,"state": Database["public"]['Enums']["exception_state"],"updated_at": string,"voided_at": string | null,"voided_by": string | null,"work_date": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"employment_id": string,"id"?: string,"kind": Database["public"]['Enums']["exception_kind"],"leave_request_id"?: string | null,"marked_by": string,"note"?: string | null,"state"?: Database["public"]['Enums']["exception_state"],"updated_at"?: string,"voided_at"?: string | null,"voided_by"?: string | null,"work_date": string
+                  }
+                  Update: {
+                    "created_at"?: string,"employment_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["exception_kind"],"leave_request_id"?: string | null,"marked_by"?: string,"note"?: string | null,"state"?: Database["public"]['Enums']["exception_state"],"updated_at"?: string,"voided_at"?: string | null,"voided_by"?: string | null,"work_date"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attendance_exceptions_employment_id_fkey"
+      columns: ["employment_id"]
+isOneToOne: false
+      referencedRelation: "employments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_exceptions_leave_request_id_fkey"
+      columns: ["leave_request_id"]
+isOneToOne: false
+      referencedRelation: "leave_requests"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_exceptions_marked_by_fkey"
+      columns: ["marked_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_exceptions_voided_by_fkey"
+      columns: ["voided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"audit_events": {
                   Row: {
                     "action": string,"actor_id": string | null,"after": Json | null,"before": Json | null,"created_at": string,"employment_id": string | null,"entity_id": string,"entity_type": string,"id": string
@@ -159,6 +229,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"leave_requests": {
+                  Row: {
+                    "created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"employment_id": string,"end_date": string,"id": string,"note": string | null,"reason": Database["public"]['Enums']["leave_reason"],"requested_by": string,"start_date": string,"status": Database["public"]['Enums']["leave_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"employment_id": string,"end_date": string,"id"?: string,"note"?: string | null,"reason": Database["public"]['Enums']["leave_reason"],"requested_by": string,"start_date": string,"status"?: Database["public"]['Enums']["leave_status"]
+                  }
+                  Update: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"employment_id"?: string,"end_date"?: string,"id"?: string,"note"?: string | null,"reason"?: Database["public"]['Enums']["leave_reason"],"requested_by"?: string,"start_date"?: string,"status"?: Database["public"]['Enums']["leave_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "leave_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leave_requests_employment_id_fkey"
+      columns: ["employment_id"]
+isOneToOne: false
+      referencedRelation: "employments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "leave_requests_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"notifications": {
                   Row: {
                     "created_at": string,"employment_id": string | null,"entity_id": string | null,"entity_type": string | null,"id": string,"params": NonNullable<Json>,"read_at": string | null,"recipient_id": string,"type": string
@@ -208,8 +310,20 @@ isOneToOne: false
             "cancel_invitation":
 { Args: { "p_employment_id": string }; Returns: undefined
                            },
+"cancel_leave":
+{ Args: { "p_leave_id": string }; Returns: undefined
+                           },
 "create_employment_with_invite":
 { Args: { "p_helper_name": string,"p_helper_phone": string,"p_monthly_salary_paise": number,"p_payment_due_day": number,"p_start_date": string,"p_weekly_off_days": (number)[],"p_work_type": Database["public"]['Enums']["work_type"],"p_work_type_other": string }; Returns: Json
+                           },
+"decide_leave":
+{ Args: { "p_approve": boolean,"p_leave_id": string,"p_note": string }; Returns: undefined
+                           },
+"mark_absent":
+{ Args: { "p_date": string,"p_employment_id": string,"p_note": string }; Returns: string
+                           },
+"mark_owner_day_off":
+{ Args: { "p_date": string,"p_employment_id": string,"p_note": string }; Returns: string
                            },
 "my_employments":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -224,6 +338,18 @@ isOneToOne: false
 "propose_agreement":
 { Args: { "p_effective_from": string,"p_employment_id": string,"p_monthly_salary_paise": number,"p_payment_due_day": number,"p_weekly_off_days": (number)[] }; Returns: string
                            },
+"raise_concern":
+{ Args: { "p_exception_id": string,"p_message": string }; Returns: string
+                           },
+"remove_attendance_mark":
+{ Args: { "p_exception_id": string }; Returns: undefined
+                           },
+"request_leave":
+{ Args: { "p_employment_id": string,"p_end": string,"p_note": string,"p_reason": Database["public"]['Enums']["leave_reason"],"p_start": string }; Returns: string
+                           },
+"resolve_concern":
+{ Args: { "p_concern_id": string,"p_keep_absent": boolean,"p_note": string }; Returns: undefined
+                           },
 "respond_agreement":
 { Args: { "p_accept": boolean,"p_agreement_id": string }; Returns: undefined
                            },
@@ -235,7 +361,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "agreement_status": "proposed"|"active"|"superseded"|"declined"|"withdrawn","app_view": "owner"|"helper","employment_status": "invited"|"active"|"ended"|"declined"|"cancelled","invitation_status": "pending"|"accepted"|"declined"|"expired"|"cancelled","work_type": "cleaning"|"cooking"|"childcare"|"elder_care"|"other"
+            "agreement_status": "proposed"|"active"|"superseded"|"declined"|"withdrawn","app_view": "owner"|"helper","concern_resolution": "kept_absent"|"changed_to_present","concern_status": "open"|"resolved","employment_status": "invited"|"active"|"ended"|"declined"|"cancelled","exception_kind": "absent"|"owner_day_off"|"leave","exception_state": "recorded"|"disputed"|"resolved_absent"|"resolved_present"|"voided","invitation_status": "pending"|"accepted"|"declined"|"expired"|"cancelled","leave_reason": "personal"|"family"|"illness"|"other","leave_status": "pending"|"approved"|"rejected"|"cancelled","work_type": "cleaning"|"cooking"|"childcare"|"elder_care"|"other"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -355,7 +481,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "agreement_status": ["proposed", "active", "superseded", "declined", "withdrawn"],"app_view": ["owner", "helper"],"employment_status": ["invited", "active", "ended", "declined", "cancelled"],"invitation_status": ["pending", "accepted", "declined", "expired", "cancelled"],"work_type": ["cleaning", "cooking", "childcare", "elder_care", "other"]
+            "agreement_status": ["proposed", "active", "superseded", "declined", "withdrawn"],"app_view": ["owner", "helper"],"concern_resolution": ["kept_absent", "changed_to_present"],"concern_status": ["open", "resolved"],"employment_status": ["invited", "active", "ended", "declined", "cancelled"],"exception_kind": ["absent", "owner_day_off", "leave"],"exception_state": ["recorded", "disputed", "resolved_absent", "resolved_present", "voided"],"invitation_status": ["pending", "accepted", "declined", "expired", "cancelled"],"leave_reason": ["personal", "family", "illness", "other"],"leave_status": ["pending", "approved", "rejected", "cancelled"],"work_type": ["cleaning", "cooking", "childcare", "elder_care", "other"]
           }
         }
 } as const

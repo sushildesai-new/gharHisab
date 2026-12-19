@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader, Button, Card, EmptyState, LoadError, Loading, MoneyText, Text } from '@/components/ui';
 import { useProfile } from '@/features/auth/api';
 import { totalOn, useEmploymentsAs } from '@/features/employment/api';
+import { useOwnerTodo } from '@/features/attendance/api';
 import { EmploymentRow } from '@/features/employment/EmploymentRow';
 import { formatINR } from '@/lib/currency';
 import { firstOfNextMonth, todayIST } from '@/lib/today';
@@ -18,7 +19,8 @@ export default function OwnerHome() {
   const { t } = useTranslation();
   const profile = useProfile().data;
   const query = useEmploymentsAs('owner');
-  useRefreshOnFocus(query.refetch);
+  const todo = useOwnerTodo();
+  useRefreshOnFocus(query.refetch, todo.refetch);
 
   if (query.isPending) return <Loading />;
   if (query.isError) {
@@ -79,7 +81,13 @@ export default function OwnerHome() {
             <Text variant="subtitle">{t('ownerHome.yourHelpers')}</Text>
             <Card style={styles.list}>
               {live.map((e) => (
-                <EmploymentRow key={e.employmentId} employment={e} />
+                <EmploymentRow
+                  key={e.employmentId}
+                  employment={e}
+                  waiting={
+                    (todo.data?.leave[e.employmentId] ?? 0) + (todo.data?.concerns[e.employmentId] ?? 0)
+                  }
+                />
               ))}
             </Card>
             <Button

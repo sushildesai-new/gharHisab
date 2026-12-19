@@ -315,10 +315,11 @@ Each result has `explanation[]` lines (i18n keys + params), e.g. *"₹5,000 ÷ 3
 - [x] Versioned change → helper accepts → takes effect (D6); agreement history
 - Rules as built: a change can start from the 1st of the current month up to a year ahead (earlier months may already be paid). Only one open proposal at a time; a new one replaces it. If the helper accepts after the start month has passed, the proposal has expired and must be sent again. Accepting a change replaces any accepted change that starts on or after its date.
 
-**P3 — Attendance & leave**
-- [ ] Calendar (derived statuses), mark absent / owner day off / void
-- [ ] Absence detail, raise concern, resolve concern, audit trail view
-- [ ] Leave request / decide / cancel; leave on calendar
+**P3 — Attendance & leave** ✅ (2026-12-20, needs device testing)
+- [x] Calendar (derived statuses), mark absent / owner day off / remove
+- [x] Day detail, raise concern, resolve concern (reply required); audit rows written (viewer screen moves to P5)
+- [x] Leave request / decide / cancel; leave on calendar; pgTAP 33 more tests (114 total)
+- Rules as built: absences only for today or earlier; owner days off up to 60 days ahead; one leave request covers at most 61 days and cannot overlap another; approved leave replaces an absence or day off on the same day (in the helper's favour); approved leave can be cancelled by the helper only before it starts. The edit window is the current month and the previous month; P4 adds "only while the previous month is not settled" (D5).
 
 **P4 — Salary & payments**
 - [ ] Salary summary screens (owner per helper + household total; helper per house + combined)

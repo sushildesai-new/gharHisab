@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppHeader, Button, Card, EmptyState, LoadError, Loading } from '@/components/ui';
 import { useEmploymentsAs } from '@/features/employment/api';
+import { useOwnerTodo } from '@/features/attendance/api';
 import { EmploymentRow } from '@/features/employment/EmploymentRow';
 import { colors, sizes, space } from '@/theme/tokens';
 import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
@@ -13,7 +14,8 @@ import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
 export default function HelpersTab() {
   const { t } = useTranslation();
   const query = useEmploymentsAs('owner');
-  useRefreshOnFocus(query.refetch);
+  const todo = useOwnerTodo();
+  useRefreshOnFocus(query.refetch, todo.refetch);
 
   if (query.isPending) return <Loading />;
   if (query.isError) {
@@ -45,7 +47,13 @@ export default function HelpersTab() {
           <>
             <Card style={styles.list}>
               {items.map((e) => (
-                <EmploymentRow key={e.employmentId} employment={e} />
+                <EmploymentRow
+                  key={e.employmentId}
+                  employment={e}
+                  waiting={
+                    (todo.data?.leave[e.employmentId] ?? 0) + (todo.data?.concerns[e.employmentId] ?? 0)
+                  }
+                />
               ))}
             </Card>
             <Button

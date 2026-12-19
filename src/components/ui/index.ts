@@ -8,6 +8,7 @@ export { Input, type InputProps } from './Input';
 export { ListRow, type ListRowProps } from './ListRow';
 export { MoneyText } from './MoneyText';
 export { Screen } from './Screen';
+export { Sheet } from './Sheet';
 export { StatusPill, type PillKind } from './StatusPill';
 export { Text, type TextProps } from './Text';
 export { Loading, LoadError } from './Loading';

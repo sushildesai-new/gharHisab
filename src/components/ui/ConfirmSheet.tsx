@@ -1,9 +1,9 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
 
-import { colors, radius, space } from '@/theme/tokens';
+import { space } from '@/theme/tokens';
 
 import { Button } from './Button';
+import { Sheet } from './Sheet';
 import { Text } from './Text';
 
 /** Bottom sheet that asks before a consequential action (mark absent, record payment…). */
@@ -29,46 +29,26 @@ export function ConfirmSheet({
   onCancel: () => void;
 }) {
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onCancel}>
-      <Pressable style={styles.backdrop} onPress={onCancel} accessibilityLabel={cancelLabel} />
-      <SafeAreaView edges={['bottom']} style={styles.sheet}>
-        <View style={styles.handle} />
-        <Text variant="title">{title}</Text>
-        {body ? (
-          <Text variant="body" muted>
-            {body}
-          </Text>
-        ) : null}
-        <View style={styles.actions}>
-          <Button
-            label={confirmLabel}
-            variant={destructive ? 'danger' : 'primary'}
-            loading={loading}
-            onPress={onConfirm}
-          />
-          <Button label={cancelLabel} variant="tertiary" onPress={onCancel} disabled={loading} />
-        </View>
-      </SafeAreaView>
-    </Modal>
+    <Sheet visible={visible} onClose={onCancel} closeLabel={cancelLabel}>
+      <Text variant="title">{title}</Text>
+      {body ? (
+        <Text variant="body" muted>
+          {body}
+        </Text>
+      ) : null}
+      <View style={styles.actions}>
+        <Button
+          label={confirmLabel}
+          variant={destructive ? 'danger' : 'primary'}
+          loading={loading}
+          onPress={onConfirm}
+        />
+        <Button label={cancelLabel} variant="tertiary" onPress={onCancel} disabled={loading} />
+      </View>
+    </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(31, 35, 40, 0.35)' },
-  sheet: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    padding: space.xl,
-    gap: space.md,
-  },
-  handle: {
-    alignSelf: 'center',
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.border,
-    marginBottom: space.sm,
-  },
   actions: { gap: space.sm, marginTop: space.md },
 });

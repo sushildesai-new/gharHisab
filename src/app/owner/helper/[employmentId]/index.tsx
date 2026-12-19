@@ -17,6 +17,8 @@ import {
 } from '@/components/ui';
 import { useWithdrawAgreement } from '@/features/agreements/api';
 import { AgreementSection } from '@/features/agreements/AgreementSection';
+import { AttendanceCard } from '@/features/attendance/AttendanceCard';
+import { LeaveSection } from '@/features/attendance/LeaveSection';
 import { useTimeline } from '@/features/agreements/useTimeline';
 import { useCancelInvitation, useEmployment } from '@/features/employment/api';
 import { formatDay, workTypeLabel } from '@/features/employment/format';
@@ -24,8 +26,9 @@ import { InviteShareButton } from '@/features/employment/InviteShare';
 import { errorMessage } from '@/lib/errors';
 import { formatPhone } from '@/lib/phone';
 import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
+import { todayIST } from '@/lib/today';
 
-/** One helper, from the owner's side. Attendance and salary arrive in P3/P4. */
+/** One helper, from the owner's side: this month, leave and the agreed terms. Salary arrives in P4. */
 export default function OwnerHelperDetail() {
   const { t } = useTranslation();
   const { employmentId } = useLocalSearchParams<{ employmentId: string }>();
@@ -113,6 +116,8 @@ export default function OwnerHelperDetail() {
           <Text variant="body" muted>
             {t('employment.since', { date: formatDay(e.startDate) })} · {formatPhone(e.helperPhone ?? '')}
           </Text>
+          <AttendanceCard employment={e} />
+          <LeaveSection employment={e} today={todayIST()} />
           {timeline ? (
             <AgreementSection
               employment={e}

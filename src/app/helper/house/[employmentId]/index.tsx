@@ -3,12 +3,15 @@ import { useTranslation } from 'react-i18next';
 
 import { AppHeader, LoadError, Loading, Screen, Text } from '@/components/ui';
 import { AgreementSection } from '@/features/agreements/AgreementSection';
+import { AttendanceCard } from '@/features/attendance/AttendanceCard';
+import { LeaveSection } from '@/features/attendance/LeaveSection';
 import { useTimeline } from '@/features/agreements/useTimeline';
 import { useEmployment } from '@/features/employment/api';
 import { formatDay, workTypeLabel } from '@/features/employment/format';
 import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
+import { todayIST } from '@/lib/today';
 
-/** One house, from the helper's side. Attendance, leave and earnings arrive in P3/P4. */
+/** One house, from the helper's side: this month, leave and the agreed terms. Earnings arrive in P4. */
 export default function HelperHouseDetail() {
   const { t } = useTranslation();
   const { employmentId } = useLocalSearchParams<{ employmentId: string }>();
@@ -33,6 +36,12 @@ export default function HelperHouseDetail() {
       <Text variant="body" muted>
         {t('employment.since', { date: formatDay(e.startDate) })}
       </Text>
+      {e.status !== 'invited' ? (
+        <>
+          <AttendanceCard employment={e} />
+          <LeaveSection employment={e} today={todayIST()} />
+        </>
+      ) : null}
       {timeline ? (
         <AgreementSection
           employment={e}

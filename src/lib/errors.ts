@@ -22,6 +22,21 @@ const KNOWN_CODES = [
   'invalid_effective_date',
   'agreement_not_pending',
   'proposal_expired',
+  'month_closed',
+  'date_in_future',
+  'not_a_workday',
+  'already_marked',
+  'on_leave',
+  'invalid_date',
+  'cannot_raise_concern',
+  'concern_not_open',
+  'note_required',
+  'invalid_request',
+  'invalid_dates',
+  'no_workdays',
+  'leave_overlaps',
+  'leave_not_pending',
+  'cannot_cancel_leave',
 ] as const;
 export type ErrorCode = (typeof KNOWN_CODES)[number];
 
