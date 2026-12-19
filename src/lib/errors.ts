@@ -17,6 +17,11 @@ const KNOWN_CODES = [
   'invitation_not_pending',
   'invitation_expired',
   'not_found',
+  'employment_not_active',
+  'no_change',
+  'invalid_effective_date',
+  'agreement_not_pending',
+  'proposal_expired',
 ] as const;
 export type ErrorCode = (typeof KNOWN_CODES)[number];
 

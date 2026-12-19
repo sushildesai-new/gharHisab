@@ -7,14 +7,14 @@ select plan(49);
 -- Setup (as postgres): four verified phone users. The trigger creates their profiles.
 -- ---------------------------------------------------------------------------
 insert into auth.users (id, phone, phone_confirmed_at, aud, role) values
-  ('a0000000-0000-0000-0000-00000000000a', '919000000001', now(), 'authenticated', 'authenticated'),
-  ('b0000000-0000-0000-0000-00000000000b', '919000000002', now(), 'authenticated', 'authenticated'),
-  ('c0000000-0000-0000-0000-00000000000c', '919000000003', now(), 'authenticated', 'authenticated'),
-  ('d0000000-0000-0000-0000-00000000000d', '919000000004', now(), 'authenticated', 'authenticated');
-update public.profiles set full_name = 'Rahul' where phone = '+919000000001';
-update public.profiles set full_name = 'Priya' where phone = '+919000000002';
+  ('a0000000-0000-0000-0000-00000000000a', '918000000001', now(), 'authenticated', 'authenticated'),
+  ('b0000000-0000-0000-0000-00000000000b', '918000000002', now(), 'authenticated', 'authenticated'),
+  ('c0000000-0000-0000-0000-00000000000c', '918000000003', now(), 'authenticated', 'authenticated'),
+  ('d0000000-0000-0000-0000-00000000000d', '918000000004', now(), 'authenticated', 'authenticated');
+update public.profiles set full_name = 'Rahul' where phone = '+918000000001';
+update public.profiles set full_name = 'Priya' where phone = '+918000000002';
 
-select is((select count(*)::int from public.profiles where phone like '+9190000000%'), 4,
+select is((select count(*)::int from public.profiles where phone like '+9180000000%'), 4,
   'sign-up trigger creates a profile with an E.164 phone');
 
 -- Helpers to switch the signed-in user inside this transaction.
@@ -41,7 +41,7 @@ grant execute on function pg_temp.invite(text, public.work_type) to authenticate
 select pg_temp.login('a0000000-0000-0000-0000-00000000000a');
 create temp table ids (name text primary key, id uuid);
 grant all on ids to authenticated;
-insert into ids values ('emp_a', pg_temp.invite('+919000000003'));
+insert into ids values ('emp_a', pg_temp.invite('+918000000003'));
 select isnt((select id from ids where name = 'emp_a'), null, 'A creates an employment with an invitation');
 
 select is((select status::text from public.employments where id = (select id from ids where name = 'emp_a')),
@@ -50,11 +50,11 @@ select is((select status::text from public.agreements where employment_id = (sel
   'proposed', 'agreement v1 is proposed until the helper accepts');
 select is((select count(*)::int from public.households), 1, 'a default household was created for A');
 
-select throws_ok($$ select pg_temp.invite('+919000000003') $$, 'P0001', 'already_added',
+select throws_ok($$ select pg_temp.invite('+918000000003') $$, 'P0001', 'already_added',
   'cannot add the same helper for the same work twice');
-select lives_ok($$ insert into ids values ('emp_a_clean', pg_temp.invite('+919000000003', 'cleaning')) $$,
+select lives_ok($$ insert into ids values ('emp_a_clean', pg_temp.invite('+918000000003', 'cleaning')) $$,
   'the same helper can be added for different work');
-select throws_ok($$ select pg_temp.invite('+919000000001') $$, 'P0001', 'cannot_invite_self',
+select throws_ok($$ select pg_temp.invite('+918000000001') $$, 'P0001', 'cannot_invite_self',
   'owner cannot invite their own number');
 select throws_ok($$ select pg_temp.invite('9000000003') $$, 'P0001', 'invalid_phone', 'phone must be +91 E.164');
 select throws_ok($$ select pg_temp.invite('+915000000003') $$, 'P0001', 'invalid_phone', 'Indian mobiles start 6-9');
@@ -81,7 +81,7 @@ insert into ids values ('emp_a_new', pg_temp.invite('+919777777777'));
 -- Owner B invites H
 -- ---------------------------------------------------------------------------
 select pg_temp.login('b0000000-0000-0000-0000-00000000000b');
-insert into ids values ('emp_b', pg_temp.invite('+919000000003'));
+insert into ids values ('emp_b', pg_temp.invite('+918000000003'));
 select isnt((select id from ids where name = 'emp_b'), null, 'B invites the same helper');
 
 -- ---------------------------------------------------------------------------

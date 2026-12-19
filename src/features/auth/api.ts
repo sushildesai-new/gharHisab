@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
@@ -72,11 +73,24 @@ export function useAuthStatus(): { status: AuthStatus; profile: Profile | undefi
   const initialized = useSessionStore((s) => s.initialized);
   const session = useSessionStore((s) => s.session);
   const profile = useProfile();
+  const queryClient = useQueryClient();
+
+  // The saved session belongs to an account that no longer exists (e.g. the local database was
+  // reset): there is no profile row for it. Sign out instead of showing an error forever.
+  const accountGone =
+    !!session && profile.isError && (profile.error as { code?: string } | null)?.code === 'PGRST116';
+  useEffect(() => {
+    if (!accountGone) return;
+    supabase.auth.signOut({ scope: 'local' }).finally(() => {
+      queryClient.clear();
+      useSessionStore.setState({ session: null });
+    });
+  }, [accountGone, queryClient]);
 
   let status: AuthStatus;
   if (!initialized) status = 'loading';
   else if (!session) status = 'signedOut';
-  else if (profile.isPending) status = 'loading';
+  else if (profile.isPending || accountGone) status = 'loading';
   else if (profile.isError || !profile.data) status = 'error';
   else if (!profile.data.full_name) status = 'needsName';
   else if (!profile.data.default_view) status = 'needsRole';

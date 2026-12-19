@@ -33,7 +33,6 @@ export function resolveDevUrl(raw: string, hostUri: string | undefined): string 
 
 const url = __DEV__ ? resolveDevUrl(configuredUrl, Constants.expoConfig?.hostUri) : configuredUrl;
 
-
 /**
  * Session storage. SecureStore (Keychain / Keystore) on phones. It is limited to about 2 KB per
  * value, so large values are split into chunks.

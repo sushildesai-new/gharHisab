@@ -25,6 +25,11 @@ export interface MyEmployment {
   monthlySalaryPaise: number | null;
   weeklyOffDays: Weekday[];
   paymentDueDay: number | null;
+  /** The next agreed (accepted) change, if one starts after today. */
+  nextEffectiveFrom: ISODate | null;
+  nextMonthlySalaryPaise: number | null;
+  /** New terms are waiting for the helper's answer. */
+  hasPendingChange: boolean;
 }
 
 type Row = Database['public']['Functions']['my_employments']['Returns'][number];
@@ -44,6 +49,9 @@ function fromRow(r: Row): MyEmployment {
     monthlySalaryPaise: r.monthly_salary_paise ?? null,
     weeklyOffDays: (r.weekly_off_days ?? []) as Weekday[],
     paymentDueDay: r.payment_due_day ?? null,
+    nextEffectiveFrom: r.next_effective_from ?? null,
+    nextMonthlySalaryPaise: r.next_monthly_salary_paise ?? null,
+    hasPendingChange: r.has_pending_change ?? false,
   };
 }
 
@@ -116,4 +124,17 @@ export function useCancelInvitation() {
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['employments'] }),
   });
+}
+
+/**
+ * Total monthly salary on a given date (e.g. the 1st of next month), counting agreed changes
+ * that have started by then. Only active employments count.
+ */
+export function totalOn(employments: readonly MyEmployment[], date: ISODate): number {
+  return employments
+    .filter((e) => e.status === 'active')
+    .reduce((sum, e) => {
+      const next = e.nextEffectiveFrom && e.nextEffectiveFrom <= date ? e.nextMonthlySalaryPaise : null;
+      return sum + (next ?? e.monthlySalaryPaise ?? 0);
+    }, 0);
 }

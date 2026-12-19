@@ -317,7 +317,10 @@
       "test_otp": {
         "919000000001": "123456",
         "919000000002": "123456",
-        "919000000003": "123456"
+        "919000000003": "123456",
+        // Used by automated end-to-end checks, so they never touch your manual-test accounts.
+        "919000000011": "123456",
+        "919000000012": "123456"
       },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.

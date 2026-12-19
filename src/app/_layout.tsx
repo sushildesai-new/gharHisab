@@ -14,10 +14,12 @@ import { useEffect, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { startSessionListener } from '@/features/auth/session';
+import { connectQueryFocus } from '@/lib/queryFocus';
 import { colors } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
 startSessionListener();
+connectQueryFocus();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({

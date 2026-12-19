@@ -1,3 +1,4 @@
+import { format, parseISO } from 'date-fns';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -27,6 +28,16 @@ export function EmploymentRow({ employment: e }: { employment: MyEmployment }) {
     e.monthlySalaryPaise !== null
       ? t('employment.perMonth', { amount: formatINR(e.monthlySalaryPaise, { hidePaiseIfWhole: true }) })
       : '';
+  // An agreed change shows its new salary and date; otherwise say if new terms await an answer.
+  const change =
+    e.nextEffectiveFrom && e.nextMonthlySalaryPaise !== null
+      ? t('employment.nextChange', {
+          amount: formatINR(e.nextMonthlySalaryPaise, { hidePaiseIfWhole: true }),
+          date: format(parseISO(e.nextEffectiveFrom), 'd MMM'),
+        })
+      : e.hasPendingChange
+        ? t('employment.changeWaiting')
+        : '';
   const title = e.myRole === 'owner' ? e.counterpartName : e.counterpartName || e.householdName;
   const href =
     e.myRole === 'owner'
@@ -37,7 +48,7 @@ export function EmploymentRow({ employment: e }: { employment: MyEmployment }) {
     <ListRow
       leading={<Initial name={title} />}
       title={title}
-      subtitle={[work, salary].filter(Boolean).join(' · ')}
+      subtitle={[[work, salary].filter(Boolean).join(' · '), change].filter(Boolean).join('\n')}
       trailing={
         e.status === 'invited' ? (
           <StatusPill kind="pending" label={t('employment.invited')} />

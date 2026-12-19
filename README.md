@@ -14,7 +14,8 @@ cp .env.example .env.local     # fill EXPO_PUBLIC_SUPABASE_ANON_KEY from `supaba
 npx expo start
 ```
 
-Dev phone logins (local only, code `123456`): `+91 90000 00001` (owner A), `+91 90000 00002` (owner B), `+91 90000 00003` (helper).
+Dev phone logins (local only, code `123456`): `+91 90000 00001` (owner A), `+91 90000 00002` (owner B), `+91 90000 00003` (helper). `+91 90000 00011/12` are reserved for automated end-to-end checks.
+On a real phone, the app reaches local Supabase through your Mac's Wi-Fi address automatically. Keep the phone on the same Wi-Fi and don't use `--tunnel`.
 Supabase Studio: http://127.0.0.1:54323
 
 ## Checks

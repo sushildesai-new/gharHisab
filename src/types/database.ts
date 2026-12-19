@@ -213,7 +213,7 @@ isOneToOne: false
                            },
 "my_employments":
 { Args: Record<PropertyKey, never>; Returns: {
-              "agreement_id": string,"agreement_status": Database["public"]['Enums']["agreement_status"],"counterpart_name": string,"created_at": string,"employment_id": string,"end_date": string,"helper_phone": string,"household_name": string,"monthly_salary_paise": number,"my_role": Database["public"]['Enums']["app_view"],"payment_due_day": number,"start_date": string,"status": Database["public"]['Enums']["employment_status"],"weekly_off_days": (number)[],"work_type": Database["public"]['Enums']["work_type"],"work_type_other": string
+              "agreement_id": string,"agreement_status": Database["public"]['Enums']["agreement_status"],"counterpart_name": string,"created_at": string,"employment_id": string,"end_date": string,"has_pending_change": boolean,"helper_phone": string,"household_name": string,"monthly_salary_paise": number,"my_role": Database["public"]['Enums']["app_view"],"next_effective_from": string,"next_monthly_salary_paise": number,"payment_due_day": number,"start_date": string,"status": Database["public"]['Enums']["employment_status"],"weekly_off_days": (number)[],"work_type": Database["public"]['Enums']["work_type"],"work_type_other": string
             }[]
                            },
 "my_pending_invitations":
@@ -221,8 +221,17 @@ isOneToOne: false
               "created_at": string,"employment_id": string,"expires_at": string,"household_name": string,"invitation_id": string,"monthly_salary_paise": number,"owner_name": string,"payment_due_day": number,"start_date": string,"weekly_off_days": (number)[],"work_type": Database["public"]['Enums']["work_type"],"work_type_other": string
             }[]
                            },
+"propose_agreement":
+{ Args: { "p_effective_from": string,"p_employment_id": string,"p_monthly_salary_paise": number,"p_payment_due_day": number,"p_weekly_off_days": (number)[] }; Returns: string
+                           },
+"respond_agreement":
+{ Args: { "p_accept": boolean,"p_agreement_id": string }; Returns: undefined
+                           },
 "respond_invitation":
 { Args: { "p_accept": boolean,"p_invitation_id": string }; Returns: undefined
+                           },
+"withdraw_agreement":
+{ Args: { "p_agreement_id": string }; Returns: undefined
                            }
           }
           Enums: {

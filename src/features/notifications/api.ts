@@ -45,6 +45,10 @@ const KNOWN = [
   'invitation_accepted',
   'invitation_declined',
   'invitation_cancelled',
+  'agreement_proposed',
+  'agreement_accepted',
+  'agreement_declined',
+  'agreement_withdrawn',
 ] as const;
 type KnownType = (typeof KNOWN)[number];
 
@@ -55,4 +59,19 @@ export function notificationText(t: TFunction, n: AppNotification): string {
     return t(`notifications.${n.type as KnownType}`, { name: params.helper_name ?? '' });
   }
   return t('notifications.generic');
+}
+
+export function useMarkRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('notifications')
+        .update({ read_at: new Date().toISOString() })
+        .eq('id', id)
+        .is('read_at', null);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+  });
 }

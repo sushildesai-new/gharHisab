@@ -310,9 +310,10 @@ Each result has `explanation[]` lines (i18n keys + params), e.g. *"₹5,000 ÷ 3
 - [x] pgTAP isolation suite (49 tests)
 - Added rule (not in ver-1): an employment's start date must be between the 1st of last month and 90 days ahead, to match the D5 edit window. Confirm with the product owner.
 
-**P2 — Agreements**
-- [ ] Agreement form (salary, weekly off, start, payment day) with a plain-language review screen
-- [ ] Versioned change → helper accepts → takes effect (D6); agreement history
+**P2 — Agreements** ✅ (2026-12-20)
+- [x] Agreement form (salary, weekly off, start, payment day) with a plain-language review screen
+- [x] Versioned change → helper accepts → takes effect (D6); agreement history
+- Rules as built: a change can start from the 1st of the current month up to a year ahead (earlier months may already be paid). Only one open proposal at a time; a new one replaces it. If the helper accepts after the start month has passed, the proposal has expired and must be sent again. Accepting a change replaces any accepted change that starts on or after its date.
 
 **P3 — Attendance & leave**
 - [ ] Calendar (derived statuses), mark absent / owner day off / void

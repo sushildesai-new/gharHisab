@@ -8,10 +8,12 @@ import { AppHeader, Button, Card, EmptyState, LoadError, Loading } from '@/compo
 import { useEmploymentsAs } from '@/features/employment/api';
 import { EmploymentRow } from '@/features/employment/EmploymentRow';
 import { colors, sizes, space } from '@/theme/tokens';
+import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
 
 export default function HelpersTab() {
   const { t } = useTranslation();
   const query = useEmploymentsAs('owner');
+  useRefreshOnFocus(query.refetch);
 
   if (query.isPending) return <Loading />;
   if (query.isError) {

@@ -1,16 +1,21 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { AgreementSummary } from '@/components/shared/AgreementSummary';
 import { AppHeader, LoadError, Loading, Screen, Text } from '@/components/ui';
+import { AgreementSection } from '@/features/agreements/AgreementSection';
+import { useTimeline } from '@/features/agreements/useTimeline';
 import { useEmployment } from '@/features/employment/api';
 import { formatDay, workTypeLabel } from '@/features/employment/format';
+import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
 
-/** One house, from the helper's side. P1: agreement. Attendance, leave and earnings arrive in P3/P4. */
+/** One house, from the helper's side. Attendance, leave and earnings arrive in P3/P4. */
 export default function HelperHouseDetail() {
   const { t } = useTranslation();
   const { employmentId } = useLocalSearchParams<{ employmentId: string }>();
   const { data: e, isPending, isError, refetch } = useEmployment(employmentId);
+  const timelineQuery = useTimeline(employmentId);
+  const { timeline } = timelineQuery;
+  useRefreshOnFocus(refetch, timelineQuery.refetch);
 
   if (isPending) return <Loading />;
   if (isError || !e) {
@@ -28,21 +33,24 @@ export default function HelperHouseDetail() {
       <Text variant="body" muted>
         {t('employment.since', { date: formatDay(e.startDate) })}
       </Text>
-      {e.monthlySalaryPaise !== null && e.paymentDueDay !== null ? (
-        <>
-          <Text variant="subtitle">{t('agreement.title')}</Text>
-          <AgreementSummary
-            terms={{
-              workType: e.workType,
-              workTypeOther: e.workTypeOther,
-              monthlySalaryPaise: e.monthlySalaryPaise,
-              weeklyOffDays: e.weeklyOffDays,
-              startDate: e.startDate,
-              paymentDueDay: e.paymentDueDay,
-            }}
-            showRules
-          />
-        </>
+      {timeline ? (
+        <AgreementSection
+          employment={e}
+          timeline={timeline}
+          historyHref={{
+            pathname: '/helper/house/[employmentId]/history',
+            params: { employmentId: e.employmentId },
+          }}
+          pendingAction={{
+            label: t('agreementChange.review'),
+            variant: 'primary',
+            onPress: () =>
+              router.push({
+                pathname: '/helper/house/[employmentId]/review-terms',
+                params: { employmentId: e.employmentId },
+              }),
+          }}
+        />
       ) : null}
     </Screen>
   );

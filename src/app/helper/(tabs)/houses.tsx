@@ -9,11 +9,13 @@ import { useEmploymentsAs } from '@/features/employment/api';
 import { EmploymentRow } from '@/features/employment/EmploymentRow';
 import { formatPhone } from '@/lib/phone';
 import { colors, sizes, space } from '@/theme/tokens';
+import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
 
 export default function HousesTab() {
   const { t } = useTranslation();
   const profile = useProfile().data;
   const query = useEmploymentsAs('helper');
+  useRefreshOnFocus(query.refetch);
 
   if (query.isPending) return <Loading />;
   if (query.isError) {
