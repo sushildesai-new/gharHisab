@@ -1,13 +1,12 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import Animated, { FlipInEasyY, ZoomIn } from 'react-native-reanimated';
 
 import { Text } from '@/components/ui';
-import { colors, fonts, motion, palette, radius, space } from '@/theme/tokens';
+import { colors, fonts, palette, radius, space } from '@/theme/tokens';
 
 import { cleanInviteCode, INVITE_CODE_LENGTH } from './api';
 
-/** The invite code as six letter tiles. When the code changes, the tiles flip in one by one. */
+/** The invite code as six letter tiles that share the row's width (they never overflow). */
 export function CodeTiles({ code }: { code: string | null | undefined }) {
   const chars = (code ?? '').padEnd(INVITE_CODE_LENGTH, ' ').slice(0, INVITE_CODE_LENGTH).split('');
   return (
@@ -17,13 +16,11 @@ export function CodeTiles({ code }: { code: string | null | undefined }) {
       accessibilityLabel={code ? code.split('').join(' ') : undefined}
     >
       {chars.map((ch, i) => (
-        <Animated.View
-          key={`${code ?? 'none'}-${i}`}
-          entering={FlipInEasyY.delay(i * motion.stagger).duration(motion.slow)}
-          style={[styles.tile, i === 2 && styles.gapAfter]}
-        >
-          <Text style={styles.tileText}>{ch.trim() ? ch : '·'}</Text>
-        </Animated.View>
+        <View key={i} style={[styles.tile, i === 2 && styles.gapAfter]}>
+          <Text style={styles.tileText} maxFontSizeMultiplier={1.2}>
+            {ch.trim() ? ch : '·'}
+          </Text>
+        </View>
       ))}
     </View>
   );
@@ -68,9 +65,9 @@ export function CodeBoxes({
               ]}
             >
               {chars[i] ? (
-                <Animated.View entering={ZoomIn.springify().damping(motion.bouncy.damping)}>
-                  <Text style={styles.boxText}>{chars[i]}</Text>
-                </Animated.View>
+                <Text style={styles.boxText} maxFontSizeMultiplier={1.2}>
+                  {chars[i]}
+                </Text>
               ) : null}
             </View>
           );
@@ -98,11 +95,12 @@ export function CodeBoxes({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
-  gapAfter: { marginRight: space.md },
+  row: { flexDirection: 'row', justifyContent: 'center', gap: space.xs + 2, width: '100%' },
+  gapAfter: { marginRight: space.sm },
   tile: {
-    width: 42,
-    height: 54,
+    flex: 1,
+    maxWidth: 46,
+    aspectRatio: 0.8,
     borderRadius: radius.md,
     backgroundColor: palette.indigo,
     alignItems: 'center',
@@ -110,10 +108,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 4,
     borderBottomColor: palette.indigoPressed,
   },
-  tileText: { fontFamily: fonts.displayBold, fontSize: 28, lineHeight: 34, color: colors.onPrimary },
+  tileText: { fontFamily: fonts.displayBold, fontSize: 24, lineHeight: 30, color: colors.onPrimary },
   box: {
-    width: 44,
-    height: 56,
+    flex: 1,
+    maxWidth: 48,
+    aspectRatio: 0.8,
     borderRadius: radius.md,
     borderWidth: 2,
     borderColor: colors.border,
@@ -124,6 +123,6 @@ const styles = StyleSheet.create({
   boxFilled: { backgroundColor: colors.surface, borderColor: colors.primary },
   boxActive: { borderColor: palette.marigold, backgroundColor: colors.surface },
   boxError: { borderColor: colors.danger },
-  boxText: { fontFamily: fonts.displayBold, fontSize: 26, lineHeight: 32, color: colors.text },
+  boxText: { fontFamily: fonts.displayBold, fontSize: 24, lineHeight: 30, color: colors.text },
   hiddenInput: { position: 'absolute', opacity: 0, width: 1, height: 1 },
 });

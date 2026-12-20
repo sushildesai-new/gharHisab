@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { SlideInDown } from 'react-native-reanimated';
+import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, motion, radius, space } from '@/theme/tokens';
+import { colors, radius, space } from '@/theme/tokens';
 
-/** Bottom sheet. The backdrop fades in and the sheet springs up. Tapping outside or Back closes it. */
+/** Bottom sheet. The sheet fades in with its backdrop. Tapping outside or Back closes it. */
 export function Sheet({
   visible,
   onClose,
@@ -19,14 +18,14 @@ export function Sheet({
 }) {
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={closeLabel} />
-        <Animated.View entering={SlideInDown.springify().damping(motion.spring.damping + 4)}>
+        <View>
           <SafeAreaView edges={['bottom']} style={styles.sheet}>
             <View style={styles.handle} />
             {children}
           </SafeAreaView>
-        </Animated.View>
+        </View>
       </KeyboardAvoidingView>
     </Modal>
   );

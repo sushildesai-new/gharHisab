@@ -1,14 +1,12 @@
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 import { Bell, House, User, Users, type LucideIcon } from 'lucide-react-native';
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { tapHaptic } from '@/components/motion';
 import { Text } from '@/components/ui';
 import { useNotifications } from '@/features/notifications/api';
-import { colors, fonts, motion, radius, shadow, space, tones } from '@/theme/tokens';
+import { colors, fonts, radius, shadow, space, tones } from '@/theme/tokens';
 
 const ICONS: Record<string, LucideIcon> = {
   index: House,
@@ -19,7 +17,6 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 function TabItem({
-  label,
   icon: Icon,
   focused,
   badge,
@@ -27,7 +24,6 @@ function TabItem({
   onLongPress,
   accessibilityLabel,
 }: {
-  label: string;
   icon: LucideIcon;
   focused: boolean;
   badge?: number;
@@ -35,16 +31,6 @@ function TabItem({
   onLongPress: () => void;
   accessibilityLabel: string;
 }) {
-  const lift = useSharedValue(focused ? 1 : 0);
-  useEffect(() => {
-    lift.value = withSpring(focused ? 1 : 0, motion.bouncy);
-  }, [focused, lift]);
-  const pill = useAnimatedStyle(() => ({
-    opacity: lift.value,
-    transform: [{ scaleX: 0.6 + 0.4 * lift.value }],
-  }));
-  const icon = useAnimatedStyle(() => ({ transform: [{ translateY: -2 * lift.value }] }));
-
   return (
     <Pressable
       accessibilityRole="tab"
@@ -57,11 +43,8 @@ function TabItem({
       onLongPress={onLongPress}
       style={styles.item}
     >
-      <View style={styles.iconWrap}>
-        <Animated.View style={[styles.pill, pill]} />
-        <Animated.View style={icon}>
-          <Icon size={22} strokeWidth={focused ? 2.1 : 1.75} color={focused ? colors.onPrimary : colors.textMuted} />
-        </Animated.View>
+      <View style={[styles.iconWrap, focused && styles.pill]}>
+        <Icon size={22} strokeWidth={focused ? 2.1 : 1.75} color={focused ? colors.onPrimary : colors.textMuted} />
         {badge ? (
           <View style={styles.badge}>
             <Text variant="caption" color={colors.onPrimary} style={styles.badgeText}>
@@ -70,14 +53,11 @@ function TabItem({
           </View>
         ) : null}
       </View>
-      <Text variant="caption" color={focused ? colors.primary : colors.textMuted} style={focused ? styles.labelOn : undefined}>
-        {label}
-      </Text>
     </Pressable>
   );
 }
 
-/** A floating paper tab bar; the active tab's icon sits in an indigo pill that springs in. */
+/** A floating paper tab bar with icons only (the name is read out by screen readers); the active icon sits in an indigo pill. */
 function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   return (
     <View style={[styles.barWrap, { paddingBottom: Math.max(insets.bottom, space.sm) }]}>
@@ -90,7 +70,6 @@ function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTa
           return (
             <TabItem
               key={route.key}
-              label={label}
               icon={ICONS[route.name] ?? House}
               focused={focused}
               badge={badge}
@@ -142,10 +121,9 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
     ...shadow.lifted,
   },
-  item: { flex: 1, alignItems: 'center', gap: 2, minHeight: 52, justifyContent: 'center' },
-  iconWrap: { width: 52, height: 32, alignItems: 'center', justifyContent: 'center' },
-  pill: { ...StyleSheet.absoluteFill, borderRadius: radius.pill, backgroundColor: colors.primary },
-  labelOn: { fontFamily: fonts.medium },
+  item: { flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center' },
+  iconWrap: { width: 56, height: 36, alignItems: 'center', justifyContent: 'center' },
+  pill: { borderRadius: radius.pill, backgroundColor: colors.primary },
   badge: {
     position: 'absolute',
     top: -4,

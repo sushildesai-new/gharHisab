@@ -44,7 +44,6 @@ export function ListRow({ title, subtitle, trailing, leading, onPress }: ListRow
       accessibilityRole="button"
       onPress={onPress}
       haptic={false}
-      scaleTo={0.98}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
       {body}

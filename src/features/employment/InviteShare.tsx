@@ -80,6 +80,8 @@ const styles = StyleSheet.create({
   codeBox: {
     backgroundColor: colors.bgDeep,
     borderRadius: radius.lg,
-    paddingVertical: space.xl,
+    paddingVertical: space.lg,
+    paddingHorizontal: space.md,
+    alignItems: 'center',
   },
 });

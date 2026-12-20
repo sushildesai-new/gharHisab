@@ -1,8 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
-
-import { Appear, SuccessCheck } from '@/components/motion';
+import { Appear } from '@/components/motion';
 import { AppHeader, Button, Screen, Text } from '@/components/ui';
 import { useAddHelperDraft } from '@/features/employment/draft';
 import { InviteCodeCard } from '@/features/employment/InviteShare';
@@ -21,9 +19,6 @@ export default function InvitationSent() {
 
   return (
     <Screen footer={<Button label={t('common.done')} variant="secondary" onPress={done} />}>
-      <View style={styles.check}>
-        <SuccessCheck size={76} />
-      </View>
       <AppHeader title={t('addHelper.sentTitle')} />
       <Text variant="body" muted>
         {t('invite.sentBody', { name })}
@@ -36,5 +31,3 @@ export default function InvitationSent() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({ check: { alignItems: 'flex-start' } });

@@ -5,7 +5,6 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withDelay,
-  withSpring,
   withTiming,
   useAnimatedStyle,
 } from 'react-native-reanimated';
@@ -34,7 +33,7 @@ export function SuccessCheck({ size = 88, color = colors.success }: { size?: num
     if (reduceMotion) return;
     ring.value = withTiming(1, { duration: motion.slow, easing: Easing.out(Easing.cubic) });
     tick.value = withDelay(motion.slow - 80, withTiming(1, { duration: motion.base, easing: Easing.out(Easing.cubic) }));
-    pop.value = withSpring(1, motion.bouncy);
+    pop.value = withTiming(1, { duration: motion.fast });
   }, [reduceMotion, ring, tick, pop]);
 
   const ringProps = useAnimatedProps(() => ({ strokeDashoffset: CIRCLE * (1 - ring.value) }));

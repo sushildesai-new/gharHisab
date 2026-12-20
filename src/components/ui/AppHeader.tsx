@@ -28,7 +28,6 @@ export function AppHeader({
           onPress={onBack}
           hitSlop={8}
           haptic={false}
-          scaleTo={0.9}
           style={styles.back}
         >
           <ArrowLeft size={22} strokeWidth={2} color={colors.text} />

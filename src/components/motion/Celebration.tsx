@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { create } from 'zustand';
 
 import { Text } from '@/components/ui/Text';
@@ -53,7 +53,7 @@ export function CelebrationHost() {
       pointerEvents="box-none"
     >
       <Pressable style={StyleSheet.absoluteFill} onPress={hide} accessibilityLabel={current.title} />
-      <Animated.View entering={ZoomIn.springify().damping(14)} style={styles.card} pointerEvents="none">
+      <Animated.View style={styles.card} pointerEvents="none">
         {current.petals ? <PetalBurst distance={150} /> : null}
         <SuccessCheck />
         <View style={styles.text}>

@@ -87,7 +87,6 @@ export function ActivityScreen({ role }: { role: 'owner' | 'helper' }) {
                     accessibilityLabel={unread ? `${t('activity.unread')}. ${notificationText(t, n)}` : undefined}
                     disabled={!tappable}
                     haptic={false}
-                    scaleTo={0.98}
                     onPress={() => open(n)}
                     style={styles.item}
                   >

@@ -2,7 +2,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { celebrate } from '@/components/motion';
 import { AgreementSummary } from '@/components/shared/AgreementSummary';
 import { AppHeader, Button, ConfirmSheet, Screen, Text } from '@/components/ui';
 import {
@@ -84,7 +83,6 @@ export default function JoinScreen() {
       {
         onSuccess: () => {
           setConfirmDecline(false);
-          if (accept) celebrate({ title: t('celebrate.joined'), body: t('invitation.accepted', { name }), petals: true });
           router.replace('/helper');
         },
         onError: (e) => {

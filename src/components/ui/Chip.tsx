@@ -24,7 +24,6 @@ export function Chip({
       accessibilityState={{ checked: selected }}
       accessibilityLabel={accessibilityLabel ?? label}
       haptic={false}
-      scaleTo={0.94}
       onPress={() => {
         tapHaptic();
         onPress();

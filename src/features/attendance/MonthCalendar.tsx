@@ -9,11 +9,10 @@ import {
   Umbrella,
   type LucideIcon,
 } from 'lucide-react-native';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import Animated, { SlideInLeft, SlideInRight, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { PressableScale, tapHaptic } from '@/components/motion';
 import { Text } from '@/components/ui';
@@ -62,14 +61,6 @@ export function MonthCalendar({
   const inRange = (d: ISODate) =>
     !!range?.start && (range.end ? d >= range.start && d <= range.end : d === range.start);
 
-  // Slide the grid in from the side we are moving towards.
-  const [shown, setShown] = useState(month);
-  const [direction, setDirection] = useState<1 | -1>(1);
-  if (shown !== month) {
-    setDirection(month > shown ? 1 : -1);
-    setShown(month);
-  }
-
   // Swipe left/right to change month (same as the arrows).
   const swipe = usePanGesture({
     activeOffsetX: [-24, 24],
@@ -105,9 +96,7 @@ export function MonthCalendar({
       <GestureDetector gesture={swipe}>
         <Animated.View
           key={month}
-          entering={(direction === 1 ? SlideInRight : SlideInLeft)
-            .springify()
-            .damping(motion.spring.damping + 6)}
+          entering={FadeIn.duration(motion.fast)}
           style={styles.grid}
         >
           {weeks.map((week, i) => (
@@ -160,7 +149,6 @@ function DayCell({
       disabled={!enabled}
       onPress={onPress}
       haptic={false}
-      scaleTo={0.88}
       accessibilityRole="button"
       accessibilityState={{ disabled: !enabled, selected }}
       accessibilityLabel={`${format(parseISO(day.date), 'd MMMM')}, ${t(`status.${day.status}`)}`}
@@ -181,13 +169,7 @@ function DayCell({
           {num}
         </Text>
         {Icon ? (
-          <Animated.View entering={ZoomIn.springify().damping(motion.bouncy.damping)}>
-            <Icon
-              size={12}
-              strokeWidth={2.25}
-              color={selected ? colors.onPrimary : (tone?.fg ?? colors.neutral)}
-            />
-          </Animated.View>
+          <Icon size={12} strokeWidth={2.25} color={selected ? colors.onPrimary : (tone?.fg ?? colors.neutral)} />
         ) : (
           <View style={styles.iconSpace} />
         )}
@@ -210,7 +192,6 @@ function NavButton({
       disabled={!onPress}
       onPress={onPress}
       haptic={false}
-      scaleTo={0.9}
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={8}
