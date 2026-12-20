@@ -27,13 +27,13 @@ export default function AddHelperStep1() {
 
   const next = () => {
     const e: Record<string, string> = {};
-    const normalized = normalizeIndianMobile(phone);
+    const normalized = phone.trim() ? normalizeIndianMobile(phone) : null;
     if (!name.trim()) e.name = t('errors.invalid_name');
-    if (!normalized) e.phone = t('errors.invalid_phone');
+    if (phone.trim() && !normalized) e.phone = t('errors.invalid_phone');
     if (!workType) e.workType = t('addHelper.workTypeInvalid');
     if (workType === 'other' && !other.trim()) e.other = t('errors.work_type_other_required');
     setErrors(e);
-    if (Object.keys(e).length > 0 || !normalized || !workType) return;
+    if (Object.keys(e).length > 0 || !workType) return;
     update({ helperName: name.trim(), helperPhone: normalized, workType, workTypeOther: other.trim() });
     router.push('/owner/add-helper/terms');
   };

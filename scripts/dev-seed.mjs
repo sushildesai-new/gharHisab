@@ -3,11 +3,11 @@
 //
 //   npm run db:fresh     # wipe the local database, then run this
 //
-// Owner  : Asha    +91 90000 00001   code 123456
-// Helper : Lakshmi +91 90000 00003   code 123456
+// Owner  : username asha     password test1234
+// Helper : username lakshmi  password test1234
 // Lakshmi cooks for Asha at ₹5,000/month, Sunday off, pay by the 5th, from the 1st of LAST month,
-// so there is a finished month to pay and settle.
-// +91 90000 00002 is left unused, for trying the invite flow from scratch.
+// so there is a finished month to pay and settle. Lakshmi joined with Asha's invite code.
+// Create any other account in the app to try the invite flow from scratch.
 import { createClient } from '@supabase/supabase-js';
 import { readFileSync } from 'node:fs';
 
@@ -20,13 +20,20 @@ const env = Object.fromEntries(
 const url = env.EXPO_PUBLIC_SUPABASE_URL;
 if (!/127\.0\.0\.1|localhost/.test(url)) throw new Error(`Refusing to seed a non-local database: ${url}`);
 
-async function signIn(phone, fullName, view) {
+const PASSWORD = 'test1234';
+
+async function signUp(username, fullName, phone, view) {
   const sb = createClient(url, env.EXPO_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
-  let r = await sb.auth.signInWithOtp({ phone });
+  const r = await sb.auth.signUp({
+    email: `${username}@users.gharhisab.app`,
+    password: PASSWORD,
+    options: { data: { username } },
+  });
   if (r.error) throw r.error;
-  r = await sb.auth.verifyOtp({ phone, token: '123456', type: 'sms' });
-  if (r.error) throw r.error;
-  const p = await sb.from('profiles').update({ full_name: fullName, default_view: view }).eq('id', r.data.user.id);
+  const p = await sb
+    .from('profiles')
+    .update({ full_name: fullName, phone, default_view: view })
+    .eq('id', r.data.user.id);
   if (p.error) throw p.error;
   return sb;
 }
@@ -35,8 +42,8 @@ const today = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10); //
 const lastMonth = new Date(`${today.slice(0, 8)}01T00:00:00Z`);
 lastMonth.setUTCMonth(lastMonth.getUTCMonth() - 1);
 const startDate = lastMonth.toISOString().slice(0, 10);
-const owner = await signIn('+919000000001', 'Asha', 'owner');
-const helper = await signIn('+919000000003', 'Lakshmi', 'helper');
+const owner = await signUp('asha', 'Asha', '+919000000001', 'owner');
+const helper = await signUp('lakshmi', 'Lakshmi', '+919000000003', 'helper');
 
 const created = await owner.rpc('create_employment_with_invite', {
   p_helper_name: 'Lakshmi',
@@ -50,12 +57,8 @@ const created = await owner.rpc('create_employment_with_invite', {
 });
 if (created.error) throw created.error;
 
-const invites = await helper.rpc('my_pending_invitations');
-if (invites.error) throw invites.error;
-const accepted = await helper.rpc('respond_invitation', {
-  p_invitation_id: invites.data[0].invitation_id,
-  p_accept: true,
-});
+const accepted = await helper.rpc('respond_invitation', { p_code: created.data.code, p_accept: true });
 if (accepted.error) throw accepted.error;
+if (!accepted.data) throw new Error('invite code was not accepted');
 
-console.log(`Seeded: Asha (owner, +91 90000 00001) employs Lakshmi (helper, +91 90000 00003) from ${startDate}. Code: 123456`);
+console.log(`Seeded: asha (owner) employs lakshmi (helper) from ${startDate}. Password for both: ${PASSWORD}`);

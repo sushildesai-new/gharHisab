@@ -12,9 +12,7 @@ import { useProfile } from '@/features/auth/api';
 import { totalOn, useEmploymentsAs } from '@/features/employment/api';
 import { EmploymentRow } from '@/features/employment/EmploymentRow';
 import { MonthTotalsCard } from '@/features/salary/MonthTotalsCard';
-import { usePendingInvitations } from '@/features/invitations/api';
-import { InvitationCard } from '@/features/invitations/InvitationCard';
-import { formatPhone } from '@/lib/phone';
+import { JoinCodeCard } from '@/features/invitations/JoinCodeCard';
 import { firstOfNextMonth, todayIST } from '@/lib/today';
 import { colors, sizes, space } from '@/theme/tokens';
 import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
@@ -23,32 +21,22 @@ export default function HelperHome() {
   const { t } = useTranslation();
   const profile = useProfile().data;
   const houses = useEmploymentsAs('helper');
-  const invitations = usePendingInvitations();
   const changes = usePendingChangesForHelper();
   const queryClient = useQueryClient();
-  useRefreshOnFocus(houses.refetch, invitations.refetch, changes.refetch, () =>
+  useRefreshOnFocus(houses.refetch, changes.refetch, () =>
     queryClient.invalidateQueries({ queryKey: ['salary'] }),
   );
 
-  if (houses.isPending || invitations.isPending) return <Loading />;
-  if (houses.isError || invitations.isError) {
-    return (
-      <LoadError
-        message={t('errors.loadFailed')}
-        retryLabel={t('common.retry')}
-        onRetry={() => {
-          houses.refetch();
-          invitations.refetch();
-        }}
-      />
-    );
+  if (houses.isPending) return <Loading />;
+  if (houses.isError) {
+    return <LoadError message={t('errors.loadFailed')} retryLabel={t('common.retry')} onRetry={houses.refetch} />;
   }
 
   const active = (houses.data ?? []).filter((e) => e.status === 'active');
   const agreedTotal = active.reduce((sum, e) => sum + (e.monthlySalaryPaise ?? 0), 0);
   const nextMonth = firstOfNextMonth(todayIST());
   const nextTotal = totalOn(active, nextMonth);
-  const refreshing = houses.isRefetching || invitations.isRefetching;
+  const refreshing = houses.isRefetching;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -59,22 +47,12 @@ export default function HelperHome() {
             refreshing={refreshing}
             onRefresh={() => {
               houses.refetch();
-              invitations.refetch();
               changes.refetch();
             }}
           />
         }
       >
         <AppHeader title={profile?.full_name ?? ''} context={format(new Date(), 'MMMM yyyy')} />
-
-        {invitations.data.length > 0 ? (
-          <>
-            <Text variant="subtitle">{t('helperHome.invitations')}</Text>
-            {invitations.data.map((inv) => (
-              <InvitationCard key={inv.invitationId} invitation={inv} />
-            ))}
-          </>
-        ) : null}
 
         {(changes.data ?? []).map((c) => {
           const house = active.find((e) => e.employmentId === c.employmentId);
@@ -113,16 +91,16 @@ export default function HelperHome() {
                 <EmploymentRow key={e.employmentId} employment={e} />
               ))}
             </Card>
+            <JoinCodeCard prominent={false} />
           </>
-        ) : invitations.data.length === 0 ? (
-          <Card>
-            <EmptyState
-              icon={House}
-              title={t('helperHome.noHousesTitle')}
-              body={t('helperHome.noHousesBody', { phone: profile ? formatPhone(profile.phone) : '' })}
-            />
-          </Card>
-        ) : null}
+        ) : (
+          <>
+            <Card>
+              <EmptyState icon={House} title={t('helperHome.noHousesTitle')} body={t('helperHome.noHousesBody')} />
+            </Card>
+            <JoinCodeCard prominent />
+          </>
+        )}
       </ScrollView>
     </SafeAreaView>
   );

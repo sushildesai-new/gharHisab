@@ -147,14 +147,14 @@ isOneToOne: false
                   ]
                 },"employments": {
                   Row: {
-                    "created_at": string,"end_date": string | null,"helper_display_name": string,"helper_id": string | null,"helper_phone": string,"household_id": string,"id": string,"owner_id": string,"start_date": string,"status": Database["public"]['Enums']["employment_status"],"updated_at": string,"work_type": Database["public"]['Enums']["work_type"],"work_type_other": string | null
+                    "created_at": string,"end_date": string | null,"helper_display_name": string,"helper_id": string | null,"helper_phone": string | null,"household_id": string,"id": string,"owner_id": string,"start_date": string,"status": Database["public"]['Enums']["employment_status"],"updated_at": string,"work_type": Database["public"]['Enums']["work_type"],"work_type_other": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"end_date"?: string | null,"helper_display_name": string,"helper_id"?: string | null,"helper_phone": string,"household_id": string,"id"?: string,"owner_id": string,"start_date": string,"status"?: Database["public"]['Enums']["employment_status"],"updated_at"?: string,"work_type": Database["public"]['Enums']["work_type"],"work_type_other"?: string | null
+                    "created_at"?: string,"end_date"?: string | null,"helper_display_name": string,"helper_id"?: string | null,"helper_phone"?: string | null,"household_id": string,"id"?: string,"owner_id": string,"start_date": string,"status"?: Database["public"]['Enums']["employment_status"],"updated_at"?: string,"work_type": Database["public"]['Enums']["work_type"],"work_type_other"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"end_date"?: string | null,"helper_display_name"?: string,"helper_id"?: string | null,"helper_phone"?: string,"household_id"?: string,"id"?: string,"owner_id"?: string,"start_date"?: string,"status"?: Database["public"]['Enums']["employment_status"],"updated_at"?: string,"work_type"?: Database["public"]['Enums']["work_type"],"work_type_other"?: string | null
+                    "created_at"?: string,"end_date"?: string | null,"helper_display_name"?: string,"helper_id"?: string | null,"helper_phone"?: string | null,"household_id"?: string,"id"?: string,"owner_id"?: string,"start_date"?: string,"status"?: Database["public"]['Enums']["employment_status"],"updated_at"?: string,"work_type"?: Database["public"]['Enums']["work_type"],"work_type_other"?: string | null
                   }
                   Relationships: [
                     {
@@ -199,14 +199,14 @@ isOneToOne: false
                   ]
                 },"invitations": {
                   Row: {
-                    "created_at": string,"created_by": string,"employment_id": string,"expires_at": string,"id": string,"phone": string,"responded_at": string | null,"responded_by": string | null,"status": Database["public"]['Enums']["invitation_status"]
+                    "code": string | null,"created_at": string,"created_by": string,"employment_id": string,"expires_at": string,"id": string,"phone": string | null,"responded_at": string | null,"responded_by": string | null,"status": Database["public"]['Enums']["invitation_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by": string,"employment_id": string,"expires_at": string,"id"?: string,"phone": string,"responded_at"?: string | null,"responded_by"?: string | null,"status"?: Database["public"]['Enums']["invitation_status"]
+                    "code"?: string | null,"created_at"?: string,"created_by": string,"employment_id": string,"expires_at": string,"id"?: string,"phone"?: string | null,"responded_at"?: string | null,"responded_by"?: string | null,"status"?: Database["public"]['Enums']["invitation_status"]
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string,"employment_id"?: string,"expires_at"?: string,"id"?: string,"phone"?: string,"responded_at"?: string | null,"responded_by"?: string | null,"status"?: Database["public"]['Enums']["invitation_status"]
+                    "code"?: string | null,"created_at"?: string,"created_by"?: string,"employment_id"?: string,"expires_at"?: string,"id"?: string,"phone"?: string | null,"responded_at"?: string | null,"responded_by"?: string | null,"status"?: Database["public"]['Enums']["invitation_status"]
                   }
                   Relationships: [
                     {
@@ -315,14 +315,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"default_view": Database["public"]['Enums']["app_view"] | null,"full_name": string | null,"id": string,"phone": string,"preferred_language": string,"updated_at": string
+                    "created_at": string,"default_view": Database["public"]['Enums']["app_view"] | null,"full_name": string | null,"id": string,"phone": string | null,"preferred_language": string,"updated_at": string,"username": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"default_view"?: Database["public"]['Enums']["app_view"] | null,"full_name"?: string | null,"id": string,"phone": string,"preferred_language"?: string,"updated_at"?: string
+                    "created_at"?: string,"default_view"?: Database["public"]['Enums']["app_view"] | null,"full_name"?: string | null,"id": string,"phone"?: string | null,"preferred_language"?: string,"updated_at"?: string,"username"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"default_view"?: Database["public"]['Enums']["app_view"] | null,"full_name"?: string | null,"id"?: string,"phone"?: string,"preferred_language"?: string,"updated_at"?: string
+                    "created_at"?: string,"default_view"?: Database["public"]['Enums']["app_view"] | null,"full_name"?: string | null,"id"?: string,"phone"?: string | null,"preferred_language"?: string,"updated_at"?: string,"username"?: string | null
                   }
                   Relationships: [
                     
@@ -403,8 +403,16 @@ isOneToOne: false
 "end_employment":
 { Args: { "p_confirm": boolean,"p_employment_id": string,"p_last_day": string }; Returns: Json
                            },
+"find_invitation":
+{ Args: { "p_code": string }; Returns: {
+              "employment_id": string,"expires_at": string,"household_name": string,"invitation_id": string,"monthly_salary_paise": number,"owner_name": string,"payment_due_day": number,"start_date": string,"weekly_off_days": (number)[],"work_type": Database["public"]['Enums']["work_type"],"work_type_other": string
+            }[]
+                           },
 "get_salary":
 { Args: { "p_employment_id": string,"p_month": string }; Returns: Json
+                           },
+"invitation_code":
+{ Args: { "p_employment_id": string }; Returns: string
                            },
 "mark_absent":
 { Args: { "p_date": string,"p_employment_id": string,"p_note": string }; Returns: string
@@ -417,10 +425,8 @@ isOneToOne: false
               "agreement_id": string,"agreement_status": Database["public"]['Enums']["agreement_status"],"counterpart_name": string,"created_at": string,"employment_id": string,"end_date": string,"has_pending_change": boolean,"helper_phone": string,"household_name": string,"monthly_salary_paise": number,"my_role": Database["public"]['Enums']["app_view"],"next_effective_from": string,"next_monthly_salary_paise": number,"payment_due_day": number,"start_date": string,"status": Database["public"]['Enums']["employment_status"],"weekly_off_days": (number)[],"work_type": Database["public"]['Enums']["work_type"],"work_type_other": string
             }[]
                            },
-"my_pending_invitations":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "created_at": string,"employment_id": string,"expires_at": string,"household_name": string,"invitation_id": string,"monthly_salary_paise": number,"owner_name": string,"payment_due_day": number,"start_date": string,"weekly_off_days": (number)[],"work_type": Database["public"]['Enums']["work_type"],"work_type_other": string
-            }[]
+"my_recovery_email":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "my_salary_overview":
 { Args: { "p_month": string }; Returns: {
@@ -436,11 +442,17 @@ isOneToOne: false
 "record_payment":
 { Args: { "p_amount_paise": number,"p_employment_id": string,"p_kind": Database["public"]['Enums']["payment_kind"],"p_method": Database["public"]['Enums']["payment_method"],"p_month": string,"p_note": string,"p_paid_on": string }; Returns: string
                            },
+"recovery_email_for_reset":
+{ Args: { "p_username": string }; Returns: string
+                           },
 "remove_attendance_mark":
 { Args: { "p_exception_id": string }; Returns: undefined
                            },
 "remove_bonus":
 { Args: { "p_bonus_id": string }; Returns: undefined
+                           },
+"renew_invitation_code":
+{ Args: { "p_employment_id": string }; Returns: string
                            },
 "request_leave":
 { Args: { "p_employment_id": string,"p_end": string,"p_note": string,"p_reason": Database["public"]['Enums']["leave_reason"],"p_start": string }; Returns: string
@@ -452,10 +464,13 @@ isOneToOne: false
 { Args: { "p_accept": boolean,"p_agreement_id": string }; Returns: undefined
                            },
 "respond_invitation":
-{ Args: { "p_accept": boolean,"p_invitation_id": string }; Returns: undefined
+{ Args: { "p_accept": boolean,"p_code": string }; Returns: string
                            },
 "reverse_payment":
 { Args: { "p_payment_id": string,"p_reason": string }; Returns: undefined
+                           },
+"set_recovery_email":
+{ Args: { "p_email": string }; Returns: undefined
                            },
 "settle_month":
 { Args: { "p_employment_id": string,"p_month": string }; Returns: Json

@@ -11,28 +11,45 @@ The expected amounts assume the database was reset on **20 December 2026** (see 
    - It creates **Asha** (owner) and **Lakshmi** (helper). Lakshmi has cooked for Asha since the **1st of last month**, at ₹5,000/month, Sunday off, paid by the 5th.
 3. Start the app (`npx expo start`) and reload it on the phone (shake → Reload). If an old login is saved, the app signs out by itself and shows the welcome screen.
 
-| | Name | Phone | Code |
+| | Name | Username | Password |
 |---|---|---|---|
-| Owner | Asha | 90000 00001 | 123456 |
-| Helper | Lakshmi | 90000 00003 | 123456 |
-| New user (invite test) | you choose | 90000 00002 | 123456 |
+| Owner | Asha | asha | test1234 |
+| Helper | Lakshmi | lakshmi | test1234 |
+| New user (invite test) | Meena | you create it (e.g. `meena`) | your choice, 8+ characters |
 
+- Google and Apple buttons don't appear in Expo Go; that is expected. Use username & password.
 - Switch users with **Profile → Sign out**.
 - **Dates:** the steps say "November" for last month and "December" for this month. On another date, use the matching months. The amounts change with the number of days in each month and with today's date.
 
 ---
 
-## 1. Sign-in and invitation (P1)
+## 1. Sign-in, invite code and profile (P1, revised)
 
-1. Sign in as **Asha** → **Add helper**.
-   - Name Meena, phone 90000 00002, Cleaning, start today.
+1. On the welcome screen tap **Sign in** and try **asha** with a wrong password.
+   - ✅ "Wrong username or password."
+2. Sign in as **Asha** → **Add helper**.
+   - Name Meena, leave the phone **empty**, Cleaning, start today.
    - ₹3,000 a month, Sunday off, pay by the 7th.
-   - Send the invitation.
-   - ✅ Meena's row shows **Invited**.
-2. Sign out. Sign in with **90000 00002**, enter the name **Meena**, choose **Helper**, open the invitation → **Accept**.
-3. Back as Asha:
+   - Send.
+   - ✅ The next screen shows a **6-character invite code**. Write it down.
+   - Tap **Share code**: ✅ the phone's share sheet opens with a message that contains the code (you can close it).
+3. Tap **Done**. ✅ Meena's row shows **Invited**. Open it: ✅ the same code is shown.
+   - Tap **Get a new code** → confirm. ✅ The code changes. Write the new one down.
+4. Sign out → **Create an account**.
+   - Try username `me` → ✅ "Use 3 to 20 characters." Try passwords that don't match → ✅ "The passwords are not the same."
+   - Create `meena` with a password of 8+ characters.
+   - ✅ You are asked for your name and an **optional mobile number**. Enter **Meena** and `90000 00002`; choose **Helper**.
+5. On Meena's home, tap **Enter invite code**.
+   - Enter the **old** code first → ✅ "This code is wrong, used or expired."
+   - Enter the **new** code (lower case and spaces are fine) → ✅ Asha's terms (₹3,000, Sunday off) are shown → **Accept**.
+   - ✅ Asha's house appears on Meena's home.
+6. Back as Asha:
    - ✅ Meena is active.
    - ✅ **Activity** shows "Meena accepted your invitation".
+7. **Profile** (any user): ✅ shows the username. Tap **Mobile number** → enter `12345` → ✅ refused; enter a valid number → ✅ saved. Tap **Recovery email** → save `meena@example.com`.
+8. **Forgot password** (as Meena): sign out → **Sign in** → **Forgot password?** → `meena` → **Send code**.
+   - Open Mailpit on the Mac at http://127.0.0.1:54324 → ✅ an email to meena@example.com with a 6-digit code.
+   - Enter the code and a new password → ✅ you are signed in. Sign out and sign in with the new password → ✅ works.
 
 ## 2. Attendance in November, the month you will settle (P3)
 
@@ -108,7 +125,7 @@ The expected amounts assume the database was reset on **20 December 2026** (see 
    - ✅ The preview changes if you pick **End of month**.
 2. Confirm.
    - ✅ Meena shows as ended.
-   - ✅ Meena (90000 00002) gets a notification.
+   - ✅ Meena gets a notification.
 
 ---
 

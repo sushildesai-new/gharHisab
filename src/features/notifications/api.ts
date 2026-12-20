@@ -43,10 +43,8 @@ export function useMarkAllRead() {
 }
 
 const KNOWN = [
-  'invitation_received',
   'invitation_accepted',
   'invitation_declined',
-  'invitation_cancelled',
   'agreement_proposed',
   'agreement_accepted',
   'agreement_declined',

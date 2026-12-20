@@ -22,7 +22,8 @@ export default function AddHelperReview() {
   const send = () => {
     setError(undefined);
     create.mutate(draft, {
-      onSuccess: () => router.replace('/owner/add-helper/sent'),
+      onSuccess: (data) =>
+        router.replace({ pathname: '/owner/add-helper/sent', params: { employmentId: data.employment_id } }),
       onError: (e) => setError(errorMessage(t, e)),
     });
   };
@@ -47,7 +48,7 @@ export default function AddHelperReview() {
         backLabel={t('common.back')}
       />
       <Text variant="subtitle">
-        {draft.helperName} · {formatPhone(draft.helperPhone)}
+        {draft.helperPhone ? `${draft.helperName} · ${formatPhone(draft.helperPhone)}` : draft.helperName}
       </Text>
       <Text variant="body" muted>
         {t('addHelper.reviewBody', { name: draft.helperName })}

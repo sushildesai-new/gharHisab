@@ -4,7 +4,7 @@ Salary, leave and payments for households and their domestic helpers.
 Product spec: `claude-docs/ver-1.md` · Build plan and decisions: `claude-docs/plan-v1.md`.
 
 ## Stack
-Expo (SDK 58) + TypeScript + Expo Router · Supabase (Postgres, phone auth, RLS) · Jest + pgTAP.
+Expo (SDK 58) + TypeScript + Expo Router · Supabase (Postgres, password/Google/Apple auth, RLS, one Edge Function) · Jest + pgTAP.
 
 ## Run locally
 ```bash
@@ -14,7 +14,9 @@ cp .env.example .env.local     # fill EXPO_PUBLIC_SUPABASE_ANON_KEY from `supaba
 npx expo start
 ```
 
-Dev phone logins (local only, code `123456`): `+91 90000 00001` (owner A), `+91 90000 00002` (owner B), `+91 90000 00003` (helper). `+91 90000 00011/12` are reserved for automated end-to-end checks.
+Dev logins (local only, after `npm run db:fresh`): username `asha` (owner) and `lakshmi` (helper), password `test1234`. Lakshmi already works for Asha. To try the invite flow from scratch, create a new account in the app.
+Password-reset emails (local): open Mailpit at http://127.0.0.1:54324 (from a phone: `http://<your Mac's Wi-Fi IP>:54324`).
+Google and Apple sign-in need a development build and credentials; see "Sign-in" in `claude-docs/plan-v1.md` §11. Without them the app shows username & password only.
 On a real phone, the app reaches local Supabase through your Mac's Wi-Fi address automatically. Keep the phone on the same Wi-Fi and don't use `--tunnel`.
 Supabase Studio: http://127.0.0.1:54323
 

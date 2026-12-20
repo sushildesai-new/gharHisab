@@ -28,8 +28,9 @@ select pg_temp.login('a0000000-0000-0000-0000-00000000000a');
 insert into ids values ('emp', (public.create_employment_with_invite('Lakshmi', '+918000000003', 'cooking', null,
   (date_trunc('month', pg_temp.today()) - interval '1 month')::date, 500000, array[0]::smallint[], 5::smallint)
   ->> 'employment_id')::uuid);
+select set_config('test.code', (select code from public.invitations order by created_at desc limit 1), true);
 select pg_temp.login('c0000000-0000-0000-0000-00000000000c');
-select public.respond_invitation((select invitation_id from public.my_pending_invitations()), true);
+select public.respond_invitation(current_setting('test.code'), true);
 create function pg_temp.emp() returns uuid language sql as $$ select id from ids where name = 'emp' $$;
 grant execute on function pg_temp.emp() to authenticated;
 

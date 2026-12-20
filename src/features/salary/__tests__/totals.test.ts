@@ -1,6 +1,9 @@
 import { fromServer } from '../api';
 import { combineTotals } from '../totals';
 
+// fromServer is pure; the API module only needs a client to exist.
+jest.mock('@/lib/supabase', () => ({ supabase: {} }));
+
 const month = (pending: number, overpaid: number, paid: number) =>
   fromServer({
     month: '2026-12',

@@ -8,8 +8,8 @@ import type { WorkType } from './api';
 /** The "Add helper" form, kept across its three screens. */
 export interface AddHelperDraft {
   helperName: string;
-  /** E.164, already validated. */
-  helperPhone: string;
+  /** E.164, already validated; null when the owner left it empty. Contact info only. */
+  helperPhone: string | null;
   workType: WorkType;
   workTypeOther: string;
   monthlySalaryPaise: number;
@@ -33,7 +33,7 @@ export const useAddHelperDraft = create<DraftState>((set) => ({
 export function isCompleteDraft(d: Partial<AddHelperDraft>): d is AddHelperDraft {
   return (
     !!d.helperName &&
-    !!d.helperPhone &&
+    d.helperPhone !== undefined &&
     !!d.workType &&
     d.monthlySalaryPaise !== undefined &&
     !!d.weeklyOffDays &&

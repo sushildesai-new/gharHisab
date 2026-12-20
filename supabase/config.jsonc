@@ -209,7 +209,7 @@
     // Allow/disallow testing manual linking of accounts
     "enable_manual_linking": false,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-    "minimum_password_length": 6,
+    "minimum_password_length": 8,
     // Passwords that do not meet the following requirements will be rejected as weak. Supported values
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
     "password_requirements": "",
@@ -300,38 +300,12 @@
       // },
     },
 
+    // Phone codes (SMS) are not used: sign-in is username & password, Google or Apple.
+    // Phone numbers are entered in the profile and are never verified (see
+    // supabase/migrations/20261223000001_identity_invite_codes.sql).
     "sms": {
-      // Allow/disallow the phone provider. When false, users can't sign up or sign in with SMS.
-      // To block new signups only, set enable_signup = false under [auth] instead.
-      "enabled": true,
-      // If enabled, users need to confirm their phone number before signing in.
-      "enable_confirmations": true,
-      // Template for sending OTP to users
-      "template": "Your code is {{ .Code }}",
-      // Controls the minimum amount of time that must pass before sending another sms otp.
-      "max_frequency": "5s",
-
-      // Use pre-defined map of phone number to OTP for testing.
-      // Keys are the phone number with country code and without the + prefix.
-      // GharHisab dev accounts (local only, no SMS is sent): two owners and one shared helper.
-      "test_otp": {
-        "919000000001": "123456",
-        "919000000002": "123456",
-        "919000000003": "123456",
-        // Used by automated end-to-end checks, so they never touch your manual-test accounts.
-        "919000000011": "123456",
-        "919000000012": "123456"
-      },
-
-      // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
-      // LOCAL ONLY: placeholder values so the test_otp numbers above work. No real SMS can be sent
-      // with these. Production SMS settings are set in the Supabase dashboard (plan-v1.md §11).
-      "twilio": {
-        "enabled": true,
-        "account_sid": "AC00000000000000000000000000000000",
-        "message_service_sid": "MG00000000000000000000000000000000",
-        "auth_token": "local-placeholder-not-a-secret"
-      }
+      "enabled": false,
+      "enable_confirmations": false
     },
 
     // Configure logged in session timeouts.
@@ -386,19 +360,29 @@
     // `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
     // `twitter`, `x`, `slack_oidc`, `spotify`, `workos`, `zoom`.
     "external": {
+      // Sign in with Apple (iPhone). To turn on: set "enabled": true and put the app's bundle id
+      // (and "host.exp.Exponent" to try it in Expo Go) in client_id, comma-separated.
       "apple": {
         "enabled": false,
-        "client_id": "",
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID)",
         // DO NOT commit your OAuth provider secret to git. Use environment variable substitution instead:
         "secret": "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)",
-        // Overrides the default auth callback URL derived from auth.external_url.
         "redirect_uri": "",
-        // Overrides the default auth provider URL. Used to support self-hosted gitlab, single-tenant Azure,
-        // or any other third-party OIDC providers.
         "url": "",
-        // If enabled, the nonce check will be skipped. Required for local sign in with Google auth.
         "skip_nonce_check": false,
-        // If enabled, it will allow the user to successfully authenticate when the provider does not return an email address.
+        // Apple may hide the email; we do not need one.
+        "email_optional": true
+      },
+      // Native Google sign-in (ID token). To turn on: set "enabled": true and put the Web client id
+      // first, then the iOS and Android client ids, comma-separated, in client_id.
+      "google": {
+        "enabled": false,
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
+        "redirect_uri": "",
+        "url": "",
+        // Required for native iOS Google sign-in, which does not pass a nonce.
+        "skip_nonce_check": true,
         "email_optional": false
       }
     },
@@ -453,6 +437,14 @@
       "authorization_url_path": "/oauth/consent",
       // Allow dynamic client registration
       "allow_dynamic_registration": false
+    }
+  },
+
+  // Edge Functions. password-reset is called by signed-out users, so it does not require a
+  // user JWT; it always answers { ok: true } and is throttled per username in the database.
+  "functions": {
+    "password-reset": {
+      "verify_jwt": false
     }
   },
 

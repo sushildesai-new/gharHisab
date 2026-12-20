@@ -85,7 +85,7 @@ export function useEmployment(employmentId: string | undefined) {
 
 export interface NewEmploymentInput {
   helperName: string;
-  helperPhone: string;
+  helperPhone: string | null;
   workType: WorkType;
   workTypeOther: string;
   startDate: ISODate;
@@ -100,7 +100,7 @@ export function useCreateEmployment() {
     mutationFn: async (input: NewEmploymentInput) => {
       const { data, error } = await supabase.rpc('create_employment_with_invite', {
         p_helper_name: input.helperName,
-        p_helper_phone: input.helperPhone,
+        p_helper_phone: input.helperPhone ?? '', // empty = none (the server trims it to null)
         p_work_type: input.workType,
         p_work_type_other: input.workType === 'other' ? input.workTypeOther : '',
         p_start_date: input.startDate,
@@ -109,9 +109,12 @@ export function useCreateEmployment() {
         p_payment_due_day: input.paymentDueDay,
       });
       if (error) throw error;
-      return data as { employment_id: string; invitation_id: string };
+      return data as { employment_id: string; invitation_id: string; code: string };
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['employments'] }),
+    onSuccess: (data) => {
+      queryClient.setQueryData(['inviteCode', data.employment_id], data.code);
+      queryClient.invalidateQueries({ queryKey: ['employments'] });
+    },
   });
 }
 

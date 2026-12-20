@@ -16,7 +16,7 @@
 | D5 | Absence edit window | An owner can mark or change absences in the **current month**, and in the **previous month only while it is not settled**. | Fills open decision §19. |
 | D6 | Agreement changes | A change is a **new agreement version**. It takes effect (from its effective date) only once the helper accepts it. Until then the current version stays in force. | Defines the "acknowledgement flow". |
 | D7 | Platforms | **Android and iOS together.** | — |
-| D8 | OTP / SMS provider | Development uses Supabase test phone numbers (no SMS cost). The production provider is still to decide (see §11). Auth code sits behind one module so it can be swapped. | — |
+| D8 | Sign-in (revised 2026-12-20) | **No phone codes.** Username & password (Supabase email auth with an internal `<username>@users.gharhisab.app` address), Google, and Sign in with Apple on iPhone. Optional recovery email for password reset. Mobile number is typed into the profile and never verified. A helper is linked by a 6-character **invite code** the owner passes on themselves. No SMS/WhatsApp provider, so no per-login cost. See §11. | — |
 
 Rules unchanged from `ver-1.md`: weekly offs paid, owner-away/owner day off paid, public holidays paid, a disputed absence is never deducted until it is resolved, nothing financial is overwritten.
 
@@ -35,7 +35,7 @@ Rules unchanged from `ver-1.md`: weekly offs paid, owner-away/owner day off paid
 | Money | **Integer paise** in the DB (`bigint`) and in TS (`number`, which is safe below 2^53) |
 | Styling | Theme tokens + `StyleSheet`; our own small component set |
 | Fonts | Noto Sans + Noto Sans Kannada + Noto Sans Devanagari (one family that covers all 3 scripts) |
-| Backend | Supabase: Postgres, Auth (phone OTP), RLS, RPC functions, Edge Functions (push only), Cron (month-end reminders) |
+| Backend | Supabase: Postgres, Auth (password, Google, Apple), RLS, RPC functions, Edge Functions (push only), Cron (month-end reminders) |
 | Tests | Jest (salary engine, hooks), pgTAP via `supabase test db` (RLS and RPC), Maestro for E2E smoke flows (P5) |
 | CI | GitHub Actions: lint, typecheck, jest, `supabase db reset` + pgTAP |
 
@@ -50,7 +50,7 @@ Rules unchanged from `ver-1.md`: weekly offs paid, owner-away/owner day off paid
 ```text
 src/app/                     # Expo Router routes (thin: compose features)
   _layout.tsx
-  (auth)/  welcome, phone, otp, role, profile-setup
+  (auth)/  welcome, sign-in, sign-up, forgot-password
   (owner)/ (tabs)/ home, helpers, activity, profile
            helper/[employmentId]/ index, calendar, absence/[id], leave, salary, pay, payments, agreement
            add-helper/ index, agreement, review
@@ -79,13 +79,13 @@ supabase/
 
 ## 4. Navigation map
 
-**Auth:** Welcome → Phone → OTP → (new user) Profile setup (name, language) → Role choice → Notification permission explainer → Home.
+**Auth:** Welcome → Google / Apple / Sign in / Create account (username + password) → (new user) Profile setup (name, optional mobile number) → Role choice → Notification permission explainer → Home.
 Role choice only sets the **starting view**. Someone who is both an owner and a helper can switch from Profile.
 
 **Owner tabs:** Home · Helpers · Activity · Profile
 - Home: month, household total payable, things that need action (pending leave, open concerns, unaccepted agreements), "Add helper"
 - Helpers → Helper detail → Calendar / Absence detail / Leave requests / Salary summary / Record payment / Payment history / Agreement (+ propose change, end employment)
-- Add helper: Name + phone + work type → Agreement terms → Review & send
+- Add helper: Name + optional phone + work type → Agreement terms → Review → invite code to share
 
 **Helper tabs:** Home · My Houses · Activity · Profile
 - Home: combined expected / earned so far / paid / pending, list of houses, pending invitations, updates
@@ -117,11 +117,11 @@ profiles 1─┐
 
 | Table | Key columns / constraints |
 |---|---|
-| `profiles` | `id = auth.users.id`, `full_name`, `phone` (E.164, unique, copied from the verified auth phone by a trigger), `preferred_language`, `default_view` (`owner`/`helper`) |
+| `profiles` | `id = auth.users.id`, `full_name`, `username?` (unique, for password accounts), `phone?` (E.164, typed by the user, **not verified**, not unique), `preferred_language`, `default_view` (`owner`/`helper`) |
 | `households` | `owner_id`, `name`, `address_label?`. MVP: one default household, created automatically |
-| `employments` | `household_id`, `owner_id`, `helper_id?`, `helper_phone`, `helper_display_name` (the name the owner typed), `work_type` enum + `work_type_other?`, `start_date`, `end_date?`, `status` (`invited`,`active`,`ended`,`declined`,`cancelled`). Partial unique index: one non-ended employment per (household, helper_phone, work_type) |
+| `employments` | `household_id`, `owner_id`, `helper_id?`, `helper_phone?` (contact info the owner typed), `helper_display_name` (the name the owner typed), `work_type` enum + `work_type_other?`, `start_date`, `end_date?`, `status` (`invited`,`active`,`ended`,`declined`,`cancelled`). Partial unique index: one non-ended employment per (household, helper_phone, work_type) when a phone is given |
 | `agreements` | `employment_id`, `version int`, `monthly_salary_paise`, `weekly_off_days smallint[]` (0=Sun..6=Sat), `payment_due_day smallint`, `effective_from date`, `status` (`proposed`,`active`,`superseded`,`declined`,`withdrawn`), `proposed_by`, `owner_ack_at`, `helper_ack_at`. Exclusion constraint: active versions of one employment never overlap in date range |
-| `invitations` | `employment_id`, `phone`, `status` (`pending`,`accepted`,`declined`,`expired`,`cancelled`), `expires_at` (30 days), `responded_by?`, `responded_at?`. Matched by verified phone, with no secret token in MVP |
+| `invitations` | `employment_id`, `code` (6 characters, no look-alikes, unique while pending), `phone?`, `status` (`pending`,`accepted`,`declined`,`expired`,`cancelled`), `expires_at` (30 days), `responded_by?`, `responded_at?`. **Whoever enters the code can join**; wrong codes are throttled (10 per hour per user) |
 | `attendance_exceptions` | `employment_id`, `work_date`, `kind` (`absent`,`owner_day_off`,`leave`), `state` (`recorded`,`disputed`,`resolved_absent`,`resolved_present`,`voided`), `leave_request_id?`, `marked_by`, `note?`. Partial unique (employment_id, work_date) where state ≠ `voided` |
 | `attendance_concerns` | `exception_id`, `raised_by`, `message?`, `status` (`open`,`resolved`), `resolution` (`kept_absent`,`changed_to_present`), `resolution_note`, `resolved_by`, `resolved_at` |
 | `leave_requests` | `employment_id`, `requested_by`, `start_date`, `end_date`, `reason` (`personal`,`family`,`illness`,`other`), `note?`, `status` (`pending`,`approved`,`rejected`,`cancelled`), `decided_by`, `decided_at`, `decision_note?` |
@@ -153,9 +153,9 @@ profiles 1─┐
 
 | Function | Caller | Main checks |
 |---|---|---|
-| `create_employment_with_invite(name, phone, work_type, start_date, agreement)` | owner | valid E.164 phone, not their own phone, no duplicate active employment; **response is the same whether or not the phone is registered** |
-| `my_pending_invitations()` | helper | matches `auth.jwt()->>'phone'`, not expired |
-| `respond_invitation(id, accept bool)` | helper | phone matches; on accept: set `helper_id`, set `active`, `helper_ack_at` on v1 |
+| `create_employment_with_invite(name, phone?, work_type, start_date, agreement)` | owner | phone optional (valid E.164 if given), no duplicate active employment; returns the invite `code` |
+| `find_invitation(code)` | helper | pending, not expired, not the caller's own; a miss counts as a wrong try. `invitation_code(employment)` / `renew_invitation_code(employment)` for the owner |
+| `respond_invitation(code, accept bool)` | helper | code valid (null result if not); on accept: set `helper_id`, set `active`, `helper_ack_at` on v1 |
 | `cancel_invitation(id)` | owner | still pending |
 | `propose_agreement(employment_id, terms, effective_from)` | owner | `effective_from` ≥ 1st day of the earliest unsettled month; withdraws any older pending proposal |
 | `respond_agreement(id, accept bool)` | helper | on accept: earlier version gets `superseded` from `effective_from` |
@@ -192,8 +192,9 @@ Every function: checks permission → validates → writes → `audit_events` �
 - `mark_absent` is rejected in a settled month, on a weekly off, on a future date, or outside the employment's dates
 
 **Threat checklist**
-- [ ] Account linking needs a verified OTP phone **and** an explicit accept
-- [ ] Inviting never reveals whether a phone is registered (same response and timing)
+- [ ] Account linking needs the invite code **and** an explicit accept; codes are single-use, expire in 30 days, can be replaced by the owner, and wrong tries are throttled
+- [ ] Typed phone numbers never grant access to anything
+- [ ] Password reset never reveals whether a username exists or has a recovery email (always "ok"; 3 emails per username per hour)
 - [ ] Rate-limit invites per owner per day (stops phone-number probing and spam)
 - [ ] Service-role key exists only in Edge Function secrets, never in the app bundle
 - [ ] `SECURITY DEFINER` functions use `set search_path = ''` and fully qualified names
@@ -303,7 +304,7 @@ Each result has `explanation[]` lines (i18n keys + params), e.g. *"₹5,000 ÷ 3
 - [ ] CI pipeline
 
 **P1 — Auth & relationships** ✅ (2026-12-19)
-- [x] Phone OTP screens (test numbers), session persistence, profile setup, role choice
+- [x] Phone OTP screens (test numbers), session persistence, profile setup, role choice. *Replaced 2026-12-20 by username/password, Google, Apple and invite codes (D8, §11).*
 - [x] Migrations (foundation, employments, RLS, invitation RPCs) + notifications/audit tables
 - [x] Add helper flow → invitation; helper sees and accepts/declines; employment active
 - [x] Owner Helpers list / Helper Houses list (basic), Activity tab, Profile (switch view, sign out)
@@ -338,7 +339,16 @@ Each result has `explanation[]` lines (i18n keys + params), e.g. *"₹5,000 ÷ 3
 
 ---
 
-## 11. Production OTP options (D8, decide before the pilot)
+## 11. Sign-in (D8)
+
+**Built (2026-12-20):** username & password, Google, Apple, invite codes, optional recovery email. Migration `20261223000001_identity_invite_codes.sql`, Edge Function `supabase/functions/password-reset`.
+
+**To switch on before the pilot:**
+- **Google:** Google Cloud OAuth client IDs (Web, Android with the app's SHA-1, iOS). Set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` / `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` in the app, and enable the Google provider in Supabase with the Web client ID first, then the iOS and Android ones. Needs a development build (not Expo Go).
+- **Apple:** Apple Developer account ($99/year). Enable Sign in with Apple for the bundle ID, enable the Apple provider in Supabase (client ID = bundle ID), set `EXPO_PUBLIC_APPLE_SIGN_IN=true`. Required by the App Store once Google sign-in is offered.
+- **Reset emails:** set the function secrets `RESET_SMTP_HOST`, `RESET_SMTP_PORT`, `RESET_SMTP_USER`, `RESET_SMTP_PASS`, `RESET_SMTP_FROM` (any SMTP provider's free tier).
+
+### Earlier phone-code options (superseded, kept for reference)
 
 | Option | How it works | India SMS registration (DLT) | Notes |
 |---|---|---|---|

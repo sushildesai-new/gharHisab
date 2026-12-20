@@ -2,21 +2,73 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 import { supabase } from '@/lib/supabase';
+import { toAuthEmail } from '@/lib/username';
 import type { Database } from '@/types/database';
 
 import { useSessionStore, useUserId } from './session';
+import { signOutOfGoogle } from './social';
 
 export type Profile = Database['public']['Tables']['profiles']['Row'];
 export type AppView = Database['public']['Enums']['app_view'];
 
-export async function sendOtp(phone: string) {
-  const { error } = await supabase.auth.signInWithOtp({ phone });
+/**
+ * Username & password. Supabase signs in by email, so the username maps to an internal
+ * address that never receives mail (see src/lib/username.ts).
+ */
+export async function signUpWithPassword(username: string, password: string) {
+  const { data, error } = await supabase.auth.signUp({
+    email: toAuthEmail(username),
+    password,
+    options: { data: { username: username.trim().toLowerCase() } },
+  });
+  if (error) throw error;
+  if (!data.session) throw new Error('sign_up_no_session');
+}
+
+export async function signInWithPassword(username: string, password: string) {
+  const { error } = await supabase.auth.signInWithPassword({ email: toAuthEmail(username), password });
   if (error) throw error;
 }
 
-export async function verifyOtp(phone: string, token: string) {
-  const { error } = await supabase.auth.verifyOtp({ phone, token, type: 'sms' });
+/** Emails a reset code if this username saved a recovery email. Always looks successful. */
+export async function requestPasswordReset(username: string) {
+  const { error } = await supabase.functions.invoke('password-reset', {
+    body: { username: username.trim().toLowerCase() },
+  });
   if (error) throw error;
+}
+
+/** Checks the emailed code, then sets the new password (the user ends up signed in). */
+export async function resetPassword(username: string, code: string, newPassword: string) {
+  const { error } = await supabase.auth.verifyOtp({ email: toAuthEmail(username), token: code, type: 'recovery' });
+  if (error) throw error;
+  const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+  if (updateError) throw updateError;
+}
+
+export function useRecoveryEmail() {
+  const uid = useUserId();
+  return useQuery({
+    queryKey: ['recoveryEmail', uid],
+    enabled: !!uid,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('my_recovery_email');
+      if (error) throw error;
+      return data ?? null;
+    },
+  });
+}
+
+export function useSetRecoveryEmail() {
+  const uid = useUserId();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (email: string) => {
+      const { error } = await supabase.rpc('set_recovery_email', { p_email: email });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['recoveryEmail', uid] }),
+  });
 }
 
 export function useSignOut() {
@@ -25,6 +77,7 @@ export function useSignOut() {
     mutationFn: async () => {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
+      await signOutOfGoogle();
     },
     onSuccess: () => {
       queryClient.clear();
@@ -51,7 +104,7 @@ export function useUpdateProfile() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      patch: Partial<Pick<Profile, 'full_name' | 'preferred_language' | 'default_view'>>,
+      patch: Partial<Pick<Profile, 'full_name' | 'phone' | 'preferred_language' | 'default_view'>>,
     ) => {
       const { data, error } = await supabase
         .from('profiles')

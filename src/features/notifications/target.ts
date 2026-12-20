@@ -22,10 +22,6 @@ export function notificationTarget(n: AppNotification, role: 'owner' | 'helper')
 
   if (role === 'helper') {
     switch (n.type) {
-      case 'invitation_received':
-        return n.entity_id
-          ? { pathname: '/helper/invitation/[invitationId]', params: { invitationId: n.entity_id } }
-          : '/helper';
       case 'agreement_proposed':
         return emp
           ? { pathname: '/helper/house/[employmentId]/review-terms', params: { employmentId: emp } }

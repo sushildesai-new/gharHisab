@@ -5,6 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*'],
+    // supabase/functions is Deno code with its own runtime.
+    ignores: ['dist/*', 'supabase/functions/*'],
   },
 ]);

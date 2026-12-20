@@ -23,7 +23,7 @@ import { SalaryCard } from '@/features/salary/SalaryCard';
 import { useTimeline } from '@/features/agreements/useTimeline';
 import { useCancelInvitation, useEmployment } from '@/features/employment/api';
 import { formatDay, workTypeLabel } from '@/features/employment/format';
-import { InviteShareButton } from '@/features/employment/InviteShare';
+import { InviteCodeCard } from '@/features/employment/InviteShare';
 import { errorMessage } from '@/lib/errors';
 import { formatPhone } from '@/lib/phone';
 import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
@@ -59,7 +59,6 @@ export default function OwnerHelperDetail() {
       footer={
         invited ? (
           <>
-            <InviteShareButton name={e.counterpartName} phone={e.helperPhone ?? ''} variant="primary" />
             <Button
               label={t('employment.cancelInvite')}
               variant="tertiary"
@@ -93,12 +92,10 @@ export default function OwnerHelperDetail() {
             <StatusPill kind="pending" label={t('employment.invited')} />
             <Text variant="subtitle">{t('employment.waitingForHelper', { name: e.counterpartName })}</Text>
             <Text variant="body" muted>
-              {t('employment.waitingBody', {
-                name: e.counterpartName,
-                phone: formatPhone(e.helperPhone ?? ''),
-              })}
+              {t('employment.waitingBody', { name: e.counterpartName })}
             </Text>
           </Card>
+          <InviteCodeCard employmentId={e.employmentId} name={e.counterpartName} />
           {e.monthlySalaryPaise !== null && e.paymentDueDay !== null ? (
             <AgreementSummary
               terms={{
@@ -115,7 +112,8 @@ export default function OwnerHelperDetail() {
       ) : (
         <>
           <Text variant="body" muted>
-            {t('employment.since', { date: formatDay(e.startDate) })} · {formatPhone(e.helperPhone ?? '')}
+            {t('employment.since', { date: formatDay(e.startDate) })}
+            {e.helperPhone ? ` · ${formatPhone(e.helperPhone)}` : ''}
           </Text>
           <SalaryCard employment={e} />
           <AttendanceCard employment={e} />

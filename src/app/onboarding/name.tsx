@@ -5,24 +5,29 @@ import { useTranslation } from 'react-i18next';
 import { AppHeader, Button, Input, Screen, Text } from '@/components/ui';
 import { useUpdateProfile } from '@/features/auth/api';
 import { errorMessage } from '@/lib/errors';
+import { normalizeIndianMobile } from '@/lib/phone';
 
 export default function NameScreen() {
   const { t } = useTranslation();
   const update = useUpdateProfile();
   const [name, setName] = useState('');
-  const [error, setError] = useState<string>();
+  const [phone, setPhone] = useState('');
+  const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
 
   const submit = () => {
     const trimmed = name.trim();
-    if (!trimmed) {
-      setError(t('onboarding.nameInvalid'));
-      return;
-    }
+    const mobile = phone.trim() ? normalizeIndianMobile(phone) : null;
+    const next = {
+      name: trimmed ? undefined : t('onboarding.nameInvalid'),
+      phone: phone.trim() && !mobile ? t('errors.invalid_phone') : undefined,
+    };
+    setErrors(next);
+    if (next.name || next.phone) return;
     update.mutate(
-      { full_name: trimmed },
+      { full_name: trimmed, ...(mobile ? { phone: mobile } : {}) },
       {
         onSuccess: () => router.replace('/'),
-        onError: (e) => setError(errorMessage(t, e)),
+        onError: (e) => setErrors({ name: errorMessage(t, e) }),
       },
     );
   };
@@ -38,14 +43,30 @@ export default function NameScreen() {
         value={name}
         onChangeText={(v) => {
           setName(v);
-          if (error) setError(undefined);
+          if (errors.name) setErrors((x) => ({ ...x, name: undefined }));
         }}
         autoComplete="name"
         textContentType="name"
         autoCapitalize="words"
         maxLength={80}
-        error={error}
+        error={errors.name}
         autoFocus
+      />
+      <Input
+        label={t('onboarding.phoneLabel')}
+        hint={t('onboarding.phoneHint')}
+        prefix="+91"
+        value={phone}
+        onChangeText={(v) => {
+          setPhone(v);
+          if (errors.phone) setErrors((x) => ({ ...x, phone: undefined }));
+        }}
+        keyboardType="phone-pad"
+        autoComplete="tel"
+        textContentType="telephoneNumber"
+        maxLength={14}
+        placeholder="98765 43210"
+        error={errors.phone}
         onSubmitEditing={submit}
       />
     </Screen>
