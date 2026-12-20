@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { UserPlus, Users } from 'lucide-react-native';
+import { UserPlus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { EmptyHelpersArt } from '@/components/art';
 import { AppHeader, Button, Card, EmptyState, LoadError, Loading } from '@/components/ui';
 import { useEmploymentsAs } from '@/features/employment/api';
 import { useOwnerTodo } from '@/features/attendance/api';
@@ -37,7 +38,7 @@ export default function HelpersTab() {
         <AppHeader title={t('tabs.helpers')} />
         {items.length === 0 ? (
           <EmptyState
-            icon={Users}
+            art={<EmptyHelpersArt />}
             title={t('empty.noHelpersTitle')}
             body={t('empty.noHelpersBody')}
             actionLabel={t('ownerHome.addHelper')}
@@ -72,5 +73,5 @@ export default function HelpersTab() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   content: { padding: sizes.screenPadding, gap: space.xl },
-  list: { gap: 0, paddingVertical: space.xs },
+  list: { gap: 0, paddingVertical: space.xs, paddingHorizontal: space.md },
 });

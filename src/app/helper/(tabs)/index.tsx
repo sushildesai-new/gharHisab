@@ -1,12 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { router } from 'expo-router';
-import { FileText, House } from 'lucide-react-native';
+import { FileText } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { EmptyHousesArt } from '@/components/art';
+import { Appear } from '@/components/motion';
 import { AppHeader, Card, EmptyState, ListRow, LoadError, Loading, Text } from '@/components/ui';
+import { GardenTeaser } from '@/features/garden/GardenTeaser';
+import { greeting } from '@/features/shell/greeting';
 import { usePendingChangesForHelper } from '@/features/agreements/api';
 import { useProfile } from '@/features/auth/api';
 import { totalOn, useEmploymentsAs } from '@/features/employment/api';
@@ -52,13 +56,15 @@ export default function HelperHome() {
           />
         }
       >
-        <AppHeader title={profile?.full_name ?? ''} context={format(new Date(), 'MMMM yyyy')} />
+        <Appear>
+          <AppHeader title={greeting(t, profile?.full_name)} context={format(new Date(), 'EEEE, d MMMM')} />
+        </Appear>
 
         {(changes.data ?? []).map((c) => {
           const house = active.find((e) => e.employmentId === c.employmentId);
           if (!house) return null;
           return (
-            <Card key={c.id} style={styles.banner}>
+            <Card key={c.id} variant="highlight" style={styles.banner}>
               <ListRow
                 leading={<FileText size={22} strokeWidth={1.75} color={colors.primary} />}
                 title={t('agreementChange.pendingBanner', {
@@ -78,27 +84,38 @@ export default function HelperHome() {
 
         {active.length > 0 ? (
           <>
-            <MonthTotalsCard
-              role="helper"
-              month={todayIST().slice(0, 7)}
-              agreedTotal={agreedTotal}
-              nextTotal={nextTotal}
-              nextMonth={nextMonth}
-            />
-            <Text variant="subtitle">{t('helperHome.yourHouses')}</Text>
-            <Card style={styles.list}>
-              {active.map((e) => (
-                <EmploymentRow key={e.employmentId} employment={e} />
-              ))}
-            </Card>
-            <JoinCodeCard prominent={false} />
+            <Appear index={1}>
+              <MonthTotalsCard
+                role="helper"
+                month={todayIST().slice(0, 7)}
+                agreedTotal={agreedTotal}
+                nextTotal={nextTotal}
+                nextMonth={nextMonth}
+              />
+            </Appear>
+            <Appear index={2} style={styles.section}>
+              <Text variant="subtitle">{t('helperHome.yourHouses')}</Text>
+              <Card style={styles.list}>
+                {active.map((e) => (
+                  <EmploymentRow key={e.employmentId} employment={e} />
+                ))}
+              </Card>
+            </Appear>
+            <Appear index={3}>
+              <GardenTeaser />
+            </Appear>
+            <Appear index={4}>
+              <JoinCodeCard prominent={false} />
+            </Appear>
           </>
         ) : (
           <>
             <Card>
-              <EmptyState icon={House} title={t('helperHome.noHousesTitle')} body={t('helperHome.noHousesBody')} />
+              <EmptyState art={<EmptyHousesArt />} title={t('helperHome.noHousesTitle')} body={t('helperHome.noHousesBody')} />
             </Card>
-            <JoinCodeCard prominent />
+            <Appear index={1}>
+              <JoinCodeCard prominent />
+            </Appear>
           </>
         )}
       </ScrollView>
@@ -108,7 +125,8 @@ export default function HelperHome() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: sizes.screenPadding, gap: space.xl },
-  list: { gap: 0, paddingVertical: space.xs },
-  banner: { borderColor: colors.primary, borderWidth: 1.5, paddingVertical: space.xs },
+  content: { padding: sizes.screenPadding, gap: space.xl, paddingBottom: space.xxxl },
+  section: { gap: space.md },
+  list: { gap: 0, paddingVertical: space.xs, paddingHorizontal: space.md },
+  banner: { paddingVertical: space.xs },
 });

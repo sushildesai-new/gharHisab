@@ -66,6 +66,25 @@ const en = {
     roleHelper: 'I work in homes',
     roleHelperBody: 'See your houses, earnings and payments in one place.',
   },
+  celebrate: {
+    paymentSaved: 'Payment saved',
+    paymentSavedBody: '{{amount}} to {{name}}',
+    settled: '{{month}} settled',
+    settledBody: 'All paid and closed. Nice work.',
+    bonusAdded: 'Bonus added',
+    bonusAddedBody: '{{amount}} for {{name}}',
+    joined: 'Welcome aboard',
+  },
+  greeting: {
+    morning: 'Good morning, {{name}}',
+    afternoon: 'Good afternoon, {{name}}',
+    evening: 'Good evening, {{name}}',
+    plain: 'Hello',
+  },
+  garden: {
+    teaserTitle: 'Something is growing',
+    teaserBody: 'Soon your own plant grows here with regular work and kind words.',
+  },
   tabs: {
     home: 'Home',
     helpers: 'Helpers',

@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from 'react-native';
 
+import { celebrate } from '@/components/motion';
 import { AgreementSummary } from '@/components/shared/AgreementSummary';
-import { AppHeader, Button, ConfirmSheet, Input, Screen, Text } from '@/components/ui';
+import { AppHeader, Button, ConfirmSheet, Screen, Text } from '@/components/ui';
 import {
   cleanInviteCode,
   findInvitation,
@@ -12,6 +12,7 @@ import {
   useRespondInvitation,
   type FoundInvitation,
 } from '@/features/invitations/api';
+import { CodeBoxes } from '@/features/invitations/CodeTiles';
 import { errorMessage } from '@/lib/errors';
 import { colors } from '@/theme/tokens';
 
@@ -55,24 +56,22 @@ export default function JoinScreen() {
         <Text variant="body" muted>
           {t('join.body')}
         </Text>
-        <Input
+        <CodeBoxes
           label={t('join.codeLabel')}
           value={code}
-          onChangeText={(v) => {
-            setCode(cleanInviteCode(v).slice(0, INVITE_CODE_LENGTH));
+          onChange={(v) => {
+            setCode(v);
             if (error) setError(undefined);
           }}
-          autoCapitalize="characters"
-          autoCorrect={false}
-          autoComplete="off"
-          maxLength={8}
-          placeholder="ABC 234"
-          error={error}
+          onSubmit={check}
           autoFocus={!params.code}
-          onSubmitEditing={check}
-          returnKeyType="go"
-          style={{ letterSpacing: 6, fontSize: 22 }}
+          error={!!error}
         />
+        {error ? (
+          <Text variant="body" color={colors.danger} align="center" accessibilityLiveRegion="polite">
+            {error}
+          </Text>
+        ) : null}
       </Screen>
     );
   }
@@ -85,7 +84,7 @@ export default function JoinScreen() {
       {
         onSuccess: () => {
           setConfirmDecline(false);
-          if (accept) Alert.alert(t('invitation.accepted', { name }));
+          if (accept) celebrate({ title: t('celebrate.joined'), body: t('invitation.accepted', { name }), petals: true });
           router.replace('/helper');
         },
         onError: (e) => {

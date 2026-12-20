@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { HandCoins } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { Squiggle, WelcomeScene } from '@/components/art';
+import { Appear } from '@/components/motion';
 import { Button, Screen, Text } from '@/components/ui';
 import {
   appleSignInAvailable,
@@ -13,7 +14,7 @@ import {
   SignInCancelled,
 } from '@/features/auth/social';
 import { errorMessage } from '@/lib/errors';
-import { colors, radius, space } from '@/theme/tokens';
+import { colors, space } from '@/theme/tokens';
 
 /** Welcome screen: the first thing a signed-out user sees. */
 export default function Welcome() {
@@ -43,7 +44,7 @@ export default function Welcome() {
     <Screen
       scroll={false}
       footer={
-        <>
+        <Appear index={3} style={styles.footer}>
           {error ? (
             <Text variant="caption" color={colors.danger} align="center">
               {error}
@@ -81,19 +82,24 @@ export default function Welcome() {
               onPress={() => router.push('/dev/components')}
             />
           ) : null}
-        </>
+        </Appear>
       }
     >
       <View style={styles.center}>
-        <View style={styles.logo}>
-          <HandCoins size={36} strokeWidth={1.75} color={colors.primary} />
-        </View>
-        <Text variant="heading" align="center">
-          {t('common.appName')}
-        </Text>
-        <Text variant="body" muted align="center" style={styles.tagline}>
-          {t('welcome.tagline')}
-        </Text>
+        <Appear>
+          <WelcomeScene width={250} />
+        </Appear>
+        <Appear index={1} style={styles.titleBlock}>
+          <Text variant="display" align="center">
+            {t('common.appName')}
+          </Text>
+          <Squiggle width={84} />
+        </Appear>
+        <Appear index={2}>
+          <Text variant="body" muted align="center" style={styles.tagline}>
+            {t('welcome.tagline')}
+          </Text>
+        </Appear>
       </View>
     </Screen>
   );
@@ -101,14 +107,7 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md },
-  logo: {
-    width: 72,
-    height: 72,
-    borderRadius: radius.lg,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: space.sm,
-  },
-  tagline: { maxWidth: 300 },
+  titleBlock: { alignItems: 'center', gap: 2, marginTop: space.md },
+  tagline: { maxWidth: 300, color: colors.textMuted },
+  footer: { gap: space.sm },
 });

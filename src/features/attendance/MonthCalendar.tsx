@@ -9,14 +9,18 @@ import {
   Umbrella,
   type LucideIcon,
 } from 'lucide-react-native';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, { SlideInLeft, SlideInRight, ZoomIn } from 'react-native-reanimated';
 
+import { PressableScale, tapHaptic } from '@/components/motion';
 import { Text } from '@/components/ui';
 import type { DayInfo, DayStatus } from '@/domain/calendar';
 import { addMonths, dayOfWeek, type ISODate, type ISOMonth } from '@/domain/dates';
 import { DAY_KEYS, WEEK_ORDER } from '@/features/employment/format';
-import { colors, radius, space, tones, type Tone } from '@/theme/tokens';
+import { colors, motion, palette, radius, space, tones, type Tone } from '@/theme/tokens';
 
 /** Colour + icon per status. Icons make sure colour is never the only cue. */
 export const DAY_LOOK: Record<DayStatus, { tone: Tone | null; icon: LucideIcon | null }> = {
@@ -58,6 +62,30 @@ export function MonthCalendar({
   const inRange = (d: ISODate) =>
     !!range?.start && (range.end ? d >= range.start && d <= range.end : d === range.start);
 
+  // Slide the grid in from the side we are moving towards.
+  const [shown, setShown] = useState(month);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  if (shown !== month) {
+    setDirection(month > shown ? 1 : -1);
+    setShown(month);
+  }
+
+  // Swipe left/right to change month (same as the arrows).
+  const swipe = usePanGesture({
+    activeOffsetX: [-24, 24],
+    failOffsetY: [-14, 14],
+    runOnJS: true,
+    onDeactivate: (e) => {
+      if (e.translationX < -48 && onNext) {
+        tapHaptic();
+        onNext();
+      } else if (e.translationX > 48 && onPrev) {
+        tapHaptic();
+        onPrev();
+      }
+    },
+  });
+
   return (
     <View style={styles.wrap}>
       <View style={styles.header}>
@@ -74,24 +102,36 @@ export function MonthCalendar({
           </Text>
         ))}
       </View>
-      {weeks.map((week, i) => (
-        <View key={i} style={styles.row}>
-          {week.map((day, j) =>
-            day ? (
-              <DayCell
-                key={day.date}
-                day={day}
-                isToday={day.date === today}
-                selected={inRange(day.date)}
-                enabled={!!onPressDay && (isDayEnabled ? isDayEnabled(day) : day.status !== 'not_employed')}
-                onPress={() => onPressDay?.(day)}
-              />
-            ) : (
-              <View key={`b${j}`} style={styles.cell} />
-            ),
-          )}
-        </View>
-      ))}
+      <GestureDetector gesture={swipe}>
+        <Animated.View
+          key={month}
+          entering={(direction === 1 ? SlideInRight : SlideInLeft)
+            .springify()
+            .damping(motion.spring.damping + 6)}
+          style={styles.grid}
+        >
+          {weeks.map((week, i) => (
+            <View key={i} style={styles.row}>
+              {week.map((day, j) =>
+                day ? (
+                  <DayCell
+                    key={day.date}
+                    day={day}
+                    isToday={day.date === today}
+                    selected={inRange(day.date)}
+                    enabled={
+                      !!onPressDay && (isDayEnabled ? isDayEnabled(day) : day.status !== 'not_employed')
+                    }
+                    onPress={() => onPressDay?.(day)}
+                  />
+                ) : (
+                  <View key={`b${j}`} style={styles.cell} />
+                ),
+              )}
+            </View>
+          ))}
+        </Animated.View>
+      </GestureDetector>
     </View>
   );
 }
@@ -116,13 +156,15 @@ function DayCell({
   const dim = day.status === 'not_employed';
   const num = Number(day.date.slice(8));
   return (
-    <Pressable
+    <PressableScale
       disabled={!enabled}
       onPress={onPress}
+      haptic={false}
+      scaleTo={0.88}
       accessibilityRole="button"
       accessibilityState={{ disabled: !enabled, selected }}
       accessibilityLabel={`${format(parseISO(day.date), 'd MMMM')}, ${t(`status.${day.status}`)}`}
-      style={({ pressed }) => [styles.cell, pressed && styles.pressed]}
+      style={styles.cell}
     >
       <View
         style={[
@@ -139,16 +181,18 @@ function DayCell({
           {num}
         </Text>
         {Icon ? (
-          <Icon
-            size={12}
-            strokeWidth={2.25}
-            color={selected ? colors.onPrimary : (tone?.fg ?? colors.neutral)}
-          />
+          <Animated.View entering={ZoomIn.springify().damping(motion.bouncy.damping)}>
+            <Icon
+              size={12}
+              strokeWidth={2.25}
+              color={selected ? colors.onPrimary : (tone?.fg ?? colors.neutral)}
+            />
+          </Animated.View>
         ) : (
           <View style={styles.iconSpace} />
         )}
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -162,16 +206,18 @@ function NavButton({
   onPress?: () => void;
 }) {
   return (
-    <Pressable
+    <PressableScale
       disabled={!onPress}
       onPress={onPress}
+      haptic={false}
+      scaleTo={0.9}
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={8}
-      style={({ pressed }) => [styles.nav, pressed && styles.pressed, !onPress && styles.navOff]}
+      style={[styles.nav, !onPress && styles.navOff]}
     >
-      <Icon size={22} color={onPress ? colors.text : colors.disabled} />
-    </Pressable>
+      <Icon size={22} strokeWidth={2} color={onPress ? colors.primary : colors.disabled} />
+    </PressableScale>
   );
 }
 
@@ -189,20 +235,27 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: space.sm,
   },
-  nav: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
+  nav: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: colors.primarySoft,
+  },
+  grid: { gap: 2 },
   navOff: { opacity: 0.5 },
   row: { flexDirection: 'row' },
   weekday: { flex: 1, textAlign: 'center' },
   cell: { flex: 1, aspectRatio: 1, padding: 2 },
   day: {
     flex: 1,
-    borderRadius: radius.sm,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 1,
   },
   iconSpace: { height: 12 },
-  today: { borderWidth: 2, borderColor: colors.primary },
+  today: { borderWidth: 2.5, borderColor: palette.marigold },
   selected: { backgroundColor: colors.primary },
-  pressed: { opacity: 0.6 },
 });

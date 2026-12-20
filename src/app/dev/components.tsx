@@ -1,12 +1,17 @@
 import { Redirect, router } from 'expo-router';
-import { Users } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { EmptyActivityArt, EmptyHelpersArt, EmptyHousesArt, WelcomeScene } from '@/components/art';
+import { celebrate, Skeleton } from '@/components/motion';
 import { MoneySummary } from '@/components/shared/MoneySummary';
 import {
+  AmountField,
   AppHeader,
+  Avatar,
+  Chip,
+  MoneyText,
   Button,
   Card,
   ConfirmSheet,
@@ -19,6 +24,8 @@ import {
   type PillKind,
 } from '@/components/ui';
 import { sampleSummary } from '@/dev/sampleData';
+import { GardenTeaser } from '@/features/garden/GardenTeaser';
+import { CodeBoxes, CodeTiles } from '@/features/invitations/CodeTiles';
 import { explainLine } from '@/features/salary/explain';
 import { space } from '@/theme/tokens';
 
@@ -37,6 +44,10 @@ const pills: PillKind[] = [
 export default function ComponentsPreview() {
   const { t } = useTranslation();
   const [sheet, setSheet] = useState(false);
+  const [code, setCode] = useState('AB3');
+  const [amount, setAmount] = useState('4833');
+  const [chip, setChip] = useState(true);
+  const [tilesCode, setTilesCode] = useState('K7QM2P');
   if (!__DEV__) return <Redirect href="/" />;
 
   return (
@@ -46,6 +57,25 @@ export default function ComponentsPreview() {
         context="Lakshmi · Cooking · July 2027"
         onBack={() => router.back()}
       />
+
+      <Card variant="hero">
+        <Text variant="label" muted>
+          Still to pay for December
+        </Text>
+        <MoneyText paise={483300} hidePaiseIfWhole={false} />
+        <Text variant="caption" muted>
+          Hero card: indigo, dot pattern, text turns light by itself
+        </Text>
+      </Card>
+
+      <View style={styles.pills}>
+        <Avatar name="Lakshmi" />
+        <Avatar name="Asha Rao" />
+        <Avatar name="Meena" />
+        <Avatar name="Suresh K" />
+      </View>
+
+      <GardenTeaser />
 
       <MoneySummary summary={sampleSummary} />
 
@@ -78,6 +108,50 @@ export default function ComponentsPreview() {
         />
       </Card>
 
+      <AmountField label="Amount" value={amount} onChangeText={setAmount} hint="Still to pay: ₹4,833" />
+
+      <Card>
+        <CodeTiles code={tilesCode} />
+        <Button
+          label="Flip to a new code"
+          variant="tertiary"
+          onPress={() => setTilesCode(tilesCode === 'K7QM2P' ? 'HN4R8D' : 'K7QM2P')}
+        />
+        <CodeBoxes label="Invite code" value={code} onChange={setCode} onSubmit={() => {}} />
+      </Card>
+
+      <View style={styles.pills}>
+        <Chip label="Cooking" selected={chip} onPress={() => setChip(!chip)} />
+        <Chip label="Cleaning" selected={!chip} onPress={() => setChip(!chip)} />
+      </View>
+
+      <Card>
+        <Skeleton width="50%" />
+        <Skeleton height={60} />
+      </Card>
+
+      <View style={styles.buttons}>
+        <Button
+          label="Celebrate: payment saved"
+          variant="celebrate"
+          onPress={() => celebrate({ title: 'Payment saved', body: '₹4,833 to Lakshmi' })}
+        />
+        <Button
+          label="Celebrate: month settled (petals)"
+          variant="secondary"
+          onPress={() => celebrate({ title: 'November settled', body: 'All paid and closed.', petals: true })}
+        />
+      </View>
+
+      <Card style={styles.art}>
+        <WelcomeScene width={220} />
+        <View style={styles.pills}>
+          <EmptyHelpersArt size={96} />
+          <EmptyHousesArt size={96} />
+          <EmptyActivityArt size={96} />
+        </View>
+      </Card>
+
       <Input
         label="Phone number"
         prefix="+91"
@@ -89,6 +163,7 @@ export default function ComponentsPreview() {
 
       <View style={styles.buttons}>
         <Button label="Mark absent" onPress={() => setSheet(true)} />
+        <Button label="Pay now" variant="celebrate" />
         <Button label="Request leave" variant="secondary" />
         <Button label="Record payment" variant="tertiary" />
         <Button label="End employment" variant="danger" />
@@ -97,7 +172,7 @@ export default function ComponentsPreview() {
       </View>
 
       <Card>
-        <EmptyState icon={Users} title={t('empty.noHelpersTitle')} body={t('empty.noHelpersBody')} />
+        <EmptyState art={<EmptyHelpersArt />} title={t('empty.noHelpersTitle')} body={t('empty.noHelpersBody')} />
       </Card>
 
       <ConfirmSheet
@@ -116,4 +191,5 @@ export default function ComponentsPreview() {
 const styles = StyleSheet.create({
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   buttons: { gap: space.md },
+  art: { alignItems: 'center' },
 });

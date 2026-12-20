@@ -1,4 +1,6 @@
+export { AmountField } from './AmountField';
 export { AppHeader } from './AppHeader';
+export { Avatar } from './Avatar';
 export { Button, type ButtonProps } from './Button';
 export { Card } from './Card';
 export { Chip } from './Chip';

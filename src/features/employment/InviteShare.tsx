@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Share, StyleSheet, View } from 'react-native';
+import { Share2 } from 'lucide-react-native';
 
 import { Button, Card, ConfirmSheet, Text } from '@/components/ui';
 import { formatInviteCode, useInviteCode, useRenewInviteCode } from '@/features/invitations/api';
+import { CodeTiles } from '@/features/invitations/CodeTiles';
 import { errorMessage } from '@/lib/errors';
 import { colors, radius, space } from '@/theme/tokens';
 
@@ -26,9 +28,7 @@ export function InviteCodeCard({ employmentId, name }: { employmentId: string; n
         {t('invite.codeLabel')}
       </Text>
       <View style={styles.codeBox}>
-        <Text variant="money" align="center" style={styles.code} selectable accessibilityLabel={code?.split('').join(' ')}>
-          {code ? formatInviteCode(code) : '······'}
-        </Text>
+        <CodeTiles code={code} />
       </View>
       <Text variant="body" muted>
         {t('invite.howTo', { name })}
@@ -40,6 +40,8 @@ export function InviteCodeCard({ employmentId, name }: { employmentId: string; n
       ) : null}
       <Button
         label={t('invite.share')}
+        icon={Share2}
+        variant="celebrate"
         disabled={!code}
         onPress={() => code && Share.share({ message: t('invite.shareMessage', { name, code: formatInviteCode(code) }) })}
       />
@@ -76,9 +78,8 @@ export function InviteCodeCard({ employmentId, name }: { employmentId: string; n
 
 const styles = StyleSheet.create({
   codeBox: {
-    backgroundColor: colors.primarySoft,
-    borderRadius: radius.md,
-    paddingVertical: space.lg,
+    backgroundColor: colors.bgDeep,
+    borderRadius: radius.lg,
+    paddingVertical: space.xl,
   },
-  code: { letterSpacing: 6, color: colors.primary },
 });

@@ -1,8 +1,8 @@
-import { House } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { EmptyHousesArt } from '@/components/art';
 import { AppHeader, Card, EmptyState, LoadError, Loading } from '@/components/ui';
 import { useEmploymentsAs } from '@/features/employment/api';
 import { EmploymentRow } from '@/features/employment/EmploymentRow';
@@ -33,7 +33,7 @@ export default function HousesTab() {
       >
         <AppHeader title={t('tabs.houses')} />
         {items.length === 0 ? (
-          <EmptyState icon={House} title={t('helperHome.noHousesTitle')} body={t('helperHome.noHousesBody')} />
+          <EmptyState art={<EmptyHousesArt />} title={t('helperHome.noHousesTitle')} body={t('helperHome.noHousesBody')} />
         ) : (
           <Card style={styles.list}>
             {items.map((e) => (
@@ -50,5 +50,5 @@ export default function HousesTab() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   content: { padding: sizes.screenPadding, gap: space.xl },
-  list: { gap: 0, paddingVertical: space.xs },
+  list: { gap: 0, paddingVertical: space.xs, paddingHorizontal: space.md },
 });

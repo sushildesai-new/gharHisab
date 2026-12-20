@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react-native';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
+import { PressableScale, tapHaptic } from '@/components/motion';
 import { colors, radius, sizes, space } from '@/theme/tokens';
 
 import { Text } from './Text';
@@ -18,22 +19,23 @@ export function Chip({
   accessibilityLabel?: string;
 }) {
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected }}
       accessibilityLabel={accessibilityLabel ?? label}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.chip,
-        selected ? styles.selected : styles.unselected,
-        pressed && styles.pressed,
-      ]}
+      haptic={false}
+      scaleTo={0.94}
+      onPress={() => {
+        tapHaptic();
+        onPress();
+      }}
+      style={[styles.chip, selected ? styles.selected : styles.unselected]}
     >
-      {selected ? <Check size={16} strokeWidth={2.25} color={colors.primary} /> : null}
-      <Text variant="label" color={selected ? colors.primary : colors.text}>
+      {selected ? <Check size={16} strokeWidth={2.5} color={colors.onPrimary} /> : null}
+      <Text variant="label" color={selected ? colors.onPrimary : colors.text}>
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -47,7 +49,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.xs,
   },
-  selected: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  selected: { backgroundColor: colors.primary, borderColor: colors.primary },
   unselected: { backgroundColor: colors.surface, borderColor: colors.border },
-  pressed: { opacity: 0.7 },
 });

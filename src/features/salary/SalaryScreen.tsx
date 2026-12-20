@@ -15,6 +15,7 @@ import {
   Sheet,
   Text,
 } from '@/components/ui';
+import { celebrate } from '@/components/motion';
 import { useEmployment } from '@/features/employment/api';
 import { stepMonth } from '@/features/attendance/MonthCalendar';
 import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
@@ -198,7 +199,17 @@ export function SalaryScreen({ role }: { role: 'owner' | 'helper' }) {
             if (!text.trim()) return setError(t('errors.note_required'));
             addBonus.mutate(
               { employmentId: e.employmentId, month, amountPaise: paise, note: text },
-              { onSuccess: closeSheets, onError },
+              {
+                onSuccess: () => {
+                  closeSheets();
+                  celebrate({
+                    title: t('celebrate.bonusAdded'),
+                    body: t('celebrate.bonusAddedBody', { amount: formatINR(paise), name: e.counterpartName }),
+                    petals: true,
+                  });
+                },
+                onError,
+              },
             );
           }}
         />
@@ -238,7 +249,14 @@ export function SalaryScreen({ role }: { role: 'owner' | 'helper' }) {
           settle.mutate(
             { employmentId: e.employmentId, month },
             {
-              onSuccess: closeSheets,
+              onSuccess: () => {
+                closeSheets();
+                celebrate({
+                  title: t('celebrate.settled', { month: monthLabel(month) }),
+                  body: t('celebrate.settledBody'),
+                  petals: true,
+                });
+              },
               onError: (err) => {
                 closeSheets();
                 setError(errorMessage(t, err));

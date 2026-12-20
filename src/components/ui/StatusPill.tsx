@@ -57,8 +57,8 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     gap: space.xs,
     paddingHorizontal: space.sm + 2,
-    paddingVertical: space.xs,
+    paddingVertical: space.xs + 1,
     borderRadius: radius.pill,
   },
-  text: { fontFamily: 'NotoSans_500Medium' },
+  text: { fontFamily: 'NotoSans_600SemiBold', letterSpacing: 0.2 },
 });

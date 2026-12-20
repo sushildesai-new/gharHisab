@@ -1,16 +1,15 @@
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { EmptyActivityArt } from '@/components/art';
+import { ScreenSkeleton } from '@/components/motion';
 import { colors, space } from '@/theme/tokens';
 
 import { Button } from './Button';
 import { Text } from './Text';
 
+/** While a screen loads: a breathing skeleton in the shape of a screen, not a spinner. */
 export function Loading() {
-  return (
-    <View style={styles.center}>
-      <ActivityIndicator size="large" color={colors.primary} />
-    </View>
-  );
+  return <ScreenSkeleton />;
 }
 
 export function LoadError({
@@ -24,6 +23,7 @@ export function LoadError({
 }) {
   return (
     <View style={styles.center}>
+      <EmptyActivityArt size={110} />
       <Text variant="body" muted align="center">
         {message}
       </Text>

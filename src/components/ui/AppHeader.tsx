@@ -1,7 +1,9 @@
 import { ArrowLeft } from 'lucide-react-native';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { colors, sizes, space } from '@/theme/tokens';
+import { Squiggle } from '@/components/art';
+import { PressableScale } from '@/components/motion';
+import { colors, radius, sizes, space } from '@/theme/tokens';
 
 import { Text } from './Text';
 
@@ -20,24 +22,27 @@ export function AppHeader({
   return (
     <View style={styles.wrap}>
       {onBack ? (
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel={backLabel}
           onPress={onBack}
           hitSlop={8}
+          haptic={false}
+          scaleTo={0.9}
           style={styles.back}
         >
-          <ArrowLeft size={24} strokeWidth={sizes.iconStroke} color={colors.text} />
-        </Pressable>
+          <ArrowLeft size={22} strokeWidth={2} color={colors.text} />
+        </PressableScale>
       ) : null}
       {context ? (
-        <Text variant="label" muted>
+        <Text variant="label" muted style={styles.context}>
           {context}
         </Text>
       ) : null}
       <Text variant="heading" accessibilityRole="header">
         {title}
       </Text>
+      <Squiggle />
     </View>
   );
 }
@@ -45,10 +50,16 @@ export function AppHeader({
 const styles = StyleSheet.create({
   wrap: { gap: space.xs },
   back: {
-    width: sizes.minTouch,
-    height: sizes.minTouch,
-    marginLeft: -space.md,
+    width: 44,
+    height: 44,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
+    marginBottom: space.sm,
+    minWidth: sizes.minTouch - 4,
   },
+  context: { textTransform: 'uppercase', letterSpacing: 0.8, fontSize: 12 },
 });

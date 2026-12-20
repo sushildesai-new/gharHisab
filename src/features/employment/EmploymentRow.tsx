@@ -1,24 +1,12 @@
 import { format, parseISO } from 'date-fns';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
 
-import { ListRow, StatusPill, Text } from '@/components/ui';
+import { Avatar, ListRow, StatusPill } from '@/components/ui';
 import { formatINR } from '@/lib/currency';
-import { colors, radius } from '@/theme/tokens';
 
 import type { MyEmployment } from './api';
 import { workTypeLabel } from './format';
-
-function Initial({ name }: { name: string }) {
-  return (
-    <View style={styles.avatar}>
-      <Text variant="label" color={colors.primary}>
-        {(name.trim()[0] ?? '?').toUpperCase()}
-      </Text>
-    </View>
-  );
-}
 
 /** One helper (owner view) or one house (helper view) in a list. */
 export function EmploymentRow({
@@ -53,7 +41,7 @@ export function EmploymentRow({
 
   return (
     <ListRow
-      leading={<Initial name={title} />}
+      leading={<Avatar name={title} />}
       title={title}
       subtitle={[[work, salary].filter(Boolean).join(' · '), change].filter(Boolean).join('\n')}
       trailing={
@@ -69,14 +57,3 @@ export function EmploymentRow({
     />
   );
 }
-
-const styles = StyleSheet.create({
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.pill,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

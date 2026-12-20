@@ -1,8 +1,9 @@
 import { ChevronRight } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { colors, sizes, space } from '@/theme/tokens';
+import { PressableScale } from '@/components/motion';
+import { colors, fonts, radius, sizes, space } from '@/theme/tokens';
 
 import { Text } from './Text';
 
@@ -30,18 +31,24 @@ export function ListRow({ title, subtitle, trailing, leading, onPress }: ListRow
         ) : null}
       </View>
       {trailing}
-      {onPress ? <ChevronRight size={20} color={colors.textMuted} /> : null}
+      {onPress ? (
+        <View style={styles.chevron}>
+          <ChevronRight size={18} strokeWidth={2} color={colors.primary} />
+        </View>
+      ) : null}
     </>
   );
   if (!onPress) return <View style={styles.row}>{body}</View>;
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       onPress={onPress}
+      haptic={false}
+      scaleTo={0.98}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
       {body}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -52,8 +59,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
     paddingVertical: space.md,
+    borderRadius: radius.md,
   },
-  pressed: { opacity: 0.6 },
+  pressed: { backgroundColor: colors.bgDeep },
   text: { flex: 1, gap: 2 },
-  title: { fontFamily: 'NotoSans_500Medium' },
+  title: { fontFamily: fonts.medium },
+  chevron: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

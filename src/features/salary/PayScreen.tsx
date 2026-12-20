@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import {
+  AmountField,
   AppHeader,
   Button,
   Chip,
@@ -15,6 +16,7 @@ import {
   Screen,
   Text,
 } from '@/components/ui';
+import { celebrate } from '@/components/motion';
 import type { ISODate } from '@/domain/dates';
 import { useEmployment } from '@/features/employment/api';
 import { formatINR, parseRupeesToPaise } from '@/lib/currency';
@@ -124,7 +126,13 @@ export function PayScreen() {
         note,
       },
       {
-        onSuccess: () => router.back(),
+        onSuccess: () => {
+          celebrate({
+            title: t('celebrate.paymentSaved'),
+            body: t('celebrate.paymentSavedBody', { amount: formatINR(paise!), name: e.counterpartName }),
+          });
+          router.back();
+        },
         onError: (err) => {
           setConfirming(false);
           setError(errorMessage(t, err));
@@ -133,7 +141,7 @@ export function PayScreen() {
     );
 
   return (
-    <Screen footer={<Button label={t('payments.review')} onPress={review} />}>
+    <Screen footer={<Button label={t('payments.review')} variant="celebrate" onPress={review} />}>
       <AppHeader
         title={t('payments.record')}
         context={e.counterpartName}
@@ -164,13 +172,7 @@ export function PayScreen() {
         </Text>
       </View>
 
-      <Input
-        label={t('payments.amount')}
-        prefix="₹"
-        keyboardType="decimal-pad"
-        value={amountText}
-        onChangeText={setAmount}
-      />
+      <AmountField label={t('payments.amount')} value={amountText} onChangeText={setAmount} />
 
       <View style={styles.group}>
         <Text variant="label">{t('payments.paidOn')}</Text>
