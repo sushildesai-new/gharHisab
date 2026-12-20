@@ -321,10 +321,13 @@ Each result has `explanation[]` lines (i18n keys + params), e.g. *"₹5,000 ÷ 3
 - [x] Leave request / decide / cancel; leave on calendar; pgTAP 33 more tests (114 total)
 - Rules as built: absences only for today or earlier; owner days off up to 60 days ahead; one leave request covers at most 61 days and cannot overlap another; approved leave replaces an absence or day off on the same day (in the helper's favour); approved leave can be cancelled by the helper only before it starts. The edit window is the current month and the previous month; P4 adds "only while the previous month is not settled" (D5).
 
-**P4 — Salary & payments**
-- [ ] Salary summary screens (owner per helper + household total; helper per house + combined)
-- [ ] Record / reverse payment, payment history
-- [ ] Settle month, monthly statement screen, end employment + final settlement preview
+**P4 — Salary & payments** ✅ (2026-12-20, needs device testing)
+- [x] Salary summary screens (owner per helper + household total; helper per house + combined)
+- [x] Record / reverse payment, payment history; advances and bonuses
+- [x] Settle month, monthly statement screen, end employment + final settlement preview
+- Decisions (2026-12-20): payments are per month (default: oldest month still owed); advances and bonuses included; no helper confirmation of payments; the owner taps "Settle month".
+- Rules as built: the server calculates every amount (`private.salary_core`, same formula as `src/domain/salary.ts`; T-cases run in both Jest and pgTAP). Payable = expected − absences + bonuses; overpayment carries into the next month. An advance is only for the running month. A month can be settled when it has ended, earlier months are settled, nothing is under review or waiting for a leave answer, and nothing is owed. A settled month refuses any change to attendance, payments or bonuses (database triggers). Either side can end the work: the last day is from the 1st of last month up to 60 days ahead, with a preview of the final amount first.
+- Deviation: no separate `ledger_entries` table. Payments and bonuses are never edited (reversed/removed instead), settled months keep a frozen snapshot, and `audit_events` records who did what.
 
 **P5 — Notifications & polish**
 - [ ] Activity centre, push (EAS + `send-push`), month-end reminder cron

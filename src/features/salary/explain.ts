@@ -25,6 +25,8 @@ export function explainLine(t: TFunction, line: ExplanationLine): string {
       return t('salary.explain.absence', { date: day(line.date), amount: formatINR(line.amountPaise) });
     case 'underReview':
       return t('salary.explain.underReview', { date: day(line.date), amount: formatINR(line.amountPaise) });
+    case 'bonus':
+      return t('salary.explain.bonus', { amount: formatINR(line.amountPaise), note: line.note });
     case 'payable':
     case 'credit':
     case 'paid':

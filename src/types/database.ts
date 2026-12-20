@@ -287,6 +287,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"payments": {
+                  Row: {
+                    "amount_paise": number,"created_at": string,"employment_id": string,"id": string,"kind": Database["public"]['Enums']["payment_kind"],"method": Database["public"]['Enums']["payment_method"],"month": string,"note": string | null,"paid_on": string,"recorded_by": string,"reversal_reason": string | null,"reversed_at": string | null,"status": Database["public"]['Enums']["payment_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"created_at"?: string,"employment_id": string,"id"?: string,"kind"?: Database["public"]['Enums']["payment_kind"],"method": Database["public"]['Enums']["payment_method"],"month": string,"note"?: string | null,"paid_on": string,"recorded_by": string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"]
+                  }
+                  Update: {
+                    "amount_paise"?: number,"created_at"?: string,"employment_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["payment_kind"],"method"?: Database["public"]['Enums']["payment_method"],"month"?: string,"note"?: string | null,"paid_on"?: string,"recorded_by"?: string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_employment_id_fkey"
+      columns: ["employment_id"]
+isOneToOne: false
+      referencedRelation: "employments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"default_view": Database["public"]['Enums']["app_view"] | null,"full_name": string | null,"id": string,"phone": string,"preferred_language": string,"updated_at": string
@@ -301,13 +327,68 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"salary_adjustments": {
+                  Row: {
+                    "amount_paise": number,"created_at": string,"created_by": string,"employment_id": string,"id": string,"kind": string,"month": string,"note": string,"removed_at": string | null,"status": Database["public"]['Enums']["adjustment_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"created_at"?: string,"created_by": string,"employment_id": string,"id"?: string,"kind"?: string,"month": string,"note": string,"removed_at"?: string | null,"status"?: Database["public"]['Enums']["adjustment_status"]
+                  }
+                  Update: {
+                    "amount_paise"?: number,"created_at"?: string,"created_by"?: string,"employment_id"?: string,"id"?: string,"kind"?: string,"month"?: string,"note"?: string,"removed_at"?: string | null,"status"?: Database["public"]['Enums']["adjustment_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "salary_adjustments_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "salary_adjustments_employment_id_fkey"
+      columns: ["employment_id"]
+isOneToOne: false
+      referencedRelation: "employments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"salary_periods": {
+                  Row: {
+                    "created_at": string,"employment_id": string,"id": string,"month": string,"settled_at": string | null,"settled_by": string | null,"snapshot": Json | null,"status": Database["public"]['Enums']["period_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"employment_id": string,"id"?: string,"month": string,"settled_at"?: string | null,"settled_by"?: string | null,"snapshot"?: Json | null,"status"?: Database["public"]['Enums']["period_status"]
+                  }
+                  Update: {
+                    "created_at"?: string,"employment_id"?: string,"id"?: string,"month"?: string,"settled_at"?: string | null,"settled_by"?: string | null,"snapshot"?: Json | null,"status"?: Database["public"]['Enums']["period_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "salary_periods_employment_id_fkey"
+      columns: ["employment_id"]
+isOneToOne: false
+      referencedRelation: "employments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "salary_periods_settled_by_fkey"
+      columns: ["settled_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "cancel_invitation":
+            "add_bonus":
+{ Args: { "p_amount_paise": number,"p_employment_id": string,"p_month": string,"p_note": string }; Returns: string
+                           },
+"cancel_invitation":
 { Args: { "p_employment_id": string }; Returns: undefined
                            },
 "cancel_leave":
@@ -318,6 +399,12 @@ isOneToOne: false
                            },
 "decide_leave":
 { Args: { "p_approve": boolean,"p_leave_id": string,"p_note": string }; Returns: undefined
+                           },
+"end_employment":
+{ Args: { "p_confirm": boolean,"p_employment_id": string,"p_last_day": string }; Returns: Json
+                           },
+"get_salary":
+{ Args: { "p_employment_id": string,"p_month": string }; Returns: Json
                            },
 "mark_absent":
 { Args: { "p_date": string,"p_employment_id": string,"p_note": string }; Returns: string
@@ -335,14 +422,25 @@ isOneToOne: false
               "created_at": string,"employment_id": string,"expires_at": string,"household_name": string,"invitation_id": string,"monthly_salary_paise": number,"owner_name": string,"payment_due_day": number,"start_date": string,"weekly_off_days": (number)[],"work_type": Database["public"]['Enums']["work_type"],"work_type_other": string
             }[]
                            },
+"my_salary_overview":
+{ Args: { "p_month": string }; Returns: {
+              "employment_id": string,"my_role": Database["public"]['Enums']["app_view"],"summary": Json
+            }[]
+                           },
 "propose_agreement":
 { Args: { "p_effective_from": string,"p_employment_id": string,"p_monthly_salary_paise": number,"p_payment_due_day": number,"p_weekly_off_days": (number)[] }; Returns: string
                            },
 "raise_concern":
 { Args: { "p_exception_id": string,"p_message": string }; Returns: string
                            },
+"record_payment":
+{ Args: { "p_amount_paise": number,"p_employment_id": string,"p_kind": Database["public"]['Enums']["payment_kind"],"p_method": Database["public"]['Enums']["payment_method"],"p_month": string,"p_note": string,"p_paid_on": string }; Returns: string
+                           },
 "remove_attendance_mark":
 { Args: { "p_exception_id": string }; Returns: undefined
+                           },
+"remove_bonus":
+{ Args: { "p_bonus_id": string }; Returns: undefined
                            },
 "request_leave":
 { Args: { "p_employment_id": string,"p_end": string,"p_note": string,"p_reason": Database["public"]['Enums']["leave_reason"],"p_start": string }; Returns: string
@@ -356,12 +454,18 @@ isOneToOne: false
 "respond_invitation":
 { Args: { "p_accept": boolean,"p_invitation_id": string }; Returns: undefined
                            },
+"reverse_payment":
+{ Args: { "p_payment_id": string,"p_reason": string }; Returns: undefined
+                           },
+"settle_month":
+{ Args: { "p_employment_id": string,"p_month": string }; Returns: Json
+                           },
 "withdraw_agreement":
 { Args: { "p_agreement_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "agreement_status": "proposed"|"active"|"superseded"|"declined"|"withdrawn","app_view": "owner"|"helper","concern_resolution": "kept_absent"|"changed_to_present","concern_status": "open"|"resolved","employment_status": "invited"|"active"|"ended"|"declined"|"cancelled","exception_kind": "absent"|"owner_day_off"|"leave","exception_state": "recorded"|"disputed"|"resolved_absent"|"resolved_present"|"voided","invitation_status": "pending"|"accepted"|"declined"|"expired"|"cancelled","leave_reason": "personal"|"family"|"illness"|"other","leave_status": "pending"|"approved"|"rejected"|"cancelled","work_type": "cleaning"|"cooking"|"childcare"|"elder_care"|"other"
+            "adjustment_status": "active"|"removed","agreement_status": "proposed"|"active"|"superseded"|"declined"|"withdrawn","app_view": "owner"|"helper","concern_resolution": "kept_absent"|"changed_to_present","concern_status": "open"|"resolved","employment_status": "invited"|"active"|"ended"|"declined"|"cancelled","exception_kind": "absent"|"owner_day_off"|"leave","exception_state": "recorded"|"disputed"|"resolved_absent"|"resolved_present"|"voided","invitation_status": "pending"|"accepted"|"declined"|"expired"|"cancelled","leave_reason": "personal"|"family"|"illness"|"other","leave_status": "pending"|"approved"|"rejected"|"cancelled","payment_kind": "salary"|"advance","payment_method": "cash"|"upi"|"bank_transfer"|"other","payment_status": "recorded"|"reversed","period_status": "open"|"settled","work_type": "cleaning"|"cooking"|"childcare"|"elder_care"|"other"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -481,7 +585,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "agreement_status": ["proposed", "active", "superseded", "declined", "withdrawn"],"app_view": ["owner", "helper"],"concern_resolution": ["kept_absent", "changed_to_present"],"concern_status": ["open", "resolved"],"employment_status": ["invited", "active", "ended", "declined", "cancelled"],"exception_kind": ["absent", "owner_day_off", "leave"],"exception_state": ["recorded", "disputed", "resolved_absent", "resolved_present", "voided"],"invitation_status": ["pending", "accepted", "declined", "expired", "cancelled"],"leave_reason": ["personal", "family", "illness", "other"],"leave_status": ["pending", "approved", "rejected", "cancelled"],"work_type": ["cleaning", "cooking", "childcare", "elder_care", "other"]
+            "adjustment_status": ["active", "removed"],"agreement_status": ["proposed", "active", "superseded", "declined", "withdrawn"],"app_view": ["owner", "helper"],"concern_resolution": ["kept_absent", "changed_to_present"],"concern_status": ["open", "resolved"],"employment_status": ["invited", "active", "ended", "declined", "cancelled"],"exception_kind": ["absent", "owner_day_off", "leave"],"exception_state": ["recorded", "disputed", "resolved_absent", "resolved_present", "voided"],"invitation_status": ["pending", "accepted", "declined", "expired", "cancelled"],"leave_reason": ["personal", "family", "illness", "other"],"leave_status": ["pending", "approved", "rejected", "cancelled"],"payment_kind": ["salary", "advance"],"payment_method": ["cash", "upi", "bank_transfer", "other"],"payment_status": ["recorded", "reversed"],"period_status": ["open", "settled"],"work_type": ["cleaning", "cooking", "childcare", "elder_care", "other"]
           }
         }
 } as const

@@ -165,7 +165,9 @@ function useAttendanceMutation<TArgs>(run: (args: TArgs) => PromiseLike<{ error:
     },
     onSuccess: () =>
       Promise.all(
-        ['attendance', 'leave', 'notifications'].map((k) => queryClient.invalidateQueries({ queryKey: [k] })),
+        ['attendance', 'leave', 'salary', 'notifications'].map((k) =>
+          queryClient.invalidateQueries({ queryKey: [k] }),
+        ),
       ),
   });
 }

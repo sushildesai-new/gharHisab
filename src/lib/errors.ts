@@ -37,6 +37,18 @@ const KNOWN_CODES = [
   'leave_overlaps',
   'leave_not_pending',
   'cannot_cancel_leave',
+  'month_settled',
+  'invalid_month',
+  'invalid_amount',
+  'invalid_paid_on',
+  'advance_current_month_only',
+  'payment_already_reversed',
+  'invalid_end_date',
+  'month_not_over',
+  'earlier_month_open',
+  'open_concerns',
+  'pending_leave',
+  'still_to_pay',
 ] as const;
 export type ErrorCode = (typeof KNOWN_CODES)[number];
 

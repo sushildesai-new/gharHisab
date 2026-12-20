@@ -11,6 +11,14 @@ export function notificationTarget(n: AppNotification, role: 'owner' | 'helper')
   const params = (n.params ?? {}) as Record<string, unknown>;
   const date = typeof params.date === 'string' ? params.date : undefined;
   const dayParams = emp ? (date ? { employmentId: emp, date } : { employmentId: emp }) : null;
+  const month = typeof params.month === 'string' ? params.month.slice(0, 7) : undefined;
+  const monthParams = emp ? (month ? { employmentId: emp, month } : { employmentId: emp }) : null;
+  const money = ['payment_recorded', 'payment_reversed', 'bonus_added', 'month_settled'].includes(n.type);
+  if (money && monthParams) {
+    return role === 'helper'
+      ? { pathname: '/helper/house/[employmentId]/salary', params: monthParams }
+      : { pathname: '/owner/helper/[employmentId]/salary', params: monthParams };
+  }
 
   if (role === 'helper') {
     switch (n.type) {

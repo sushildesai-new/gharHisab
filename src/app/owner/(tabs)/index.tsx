@@ -1,16 +1,17 @@
-import { format, parseISO } from 'date-fns';
+import { useQueryClient } from '@tanstack/react-query';
+import { format } from 'date-fns';
 import { router } from 'expo-router';
 import { UserPlus, Users } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppHeader, Button, Card, EmptyState, LoadError, Loading, MoneyText, Text } from '@/components/ui';
+import { AppHeader, Button, Card, EmptyState, LoadError, Loading, Text } from '@/components/ui';
 import { useProfile } from '@/features/auth/api';
 import { totalOn, useEmploymentsAs } from '@/features/employment/api';
 import { useOwnerTodo } from '@/features/attendance/api';
 import { EmploymentRow } from '@/features/employment/EmploymentRow';
-import { formatINR } from '@/lib/currency';
+import { MonthTotalsCard } from '@/features/salary/MonthTotalsCard';
 import { firstOfNextMonth, todayIST } from '@/lib/today';
 import { colors, sizes, space } from '@/theme/tokens';
 import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
@@ -20,7 +21,10 @@ export default function OwnerHome() {
   const profile = useProfile().data;
   const query = useEmploymentsAs('owner');
   const todo = useOwnerTodo();
-  useRefreshOnFocus(query.refetch, todo.refetch);
+  const queryClient = useQueryClient();
+  useRefreshOnFocus(query.refetch, todo.refetch, () =>
+    queryClient.invalidateQueries({ queryKey: ['salary'] }),
+  );
 
   if (query.isPending) return <Loading />;
   if (query.isError) {
@@ -60,23 +64,13 @@ export default function OwnerHome() {
           </Card>
         ) : (
           <>
-            <Card>
-              <Text variant="label" muted>
-                {t('ownerHome.agreedTotal')}
-              </Text>
-              <MoneyText paise={agreedTotal} />
-              {nextTotal !== agreedTotal ? (
-                <Text variant="body" color={colors.primary}>
-                  {t('employment.totalFrom', {
-                    date: format(parseISO(nextMonth), 'd MMM'),
-                    amount: formatINR(nextTotal, { hidePaiseIfWhole: true }),
-                  })}
-                </Text>
-              ) : null}
-              <Text variant="caption" muted>
-                {t('ownerHome.agreedTotalHint')}
-              </Text>
-            </Card>
+            <MonthTotalsCard
+              role="owner"
+              month={todayIST().slice(0, 7)}
+              agreedTotal={agreedTotal}
+              nextTotal={nextTotal}
+              nextMonth={nextMonth}
+            />
 
             <Text variant="subtitle">{t('ownerHome.yourHelpers')}</Text>
             <Card style={styles.list}>

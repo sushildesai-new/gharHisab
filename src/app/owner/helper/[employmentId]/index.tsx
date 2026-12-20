@@ -19,6 +19,7 @@ import { useWithdrawAgreement } from '@/features/agreements/api';
 import { AgreementSection } from '@/features/agreements/AgreementSection';
 import { AttendanceCard } from '@/features/attendance/AttendanceCard';
 import { LeaveSection } from '@/features/attendance/LeaveSection';
+import { SalaryCard } from '@/features/salary/SalaryCard';
 import { useTimeline } from '@/features/agreements/useTimeline';
 import { useCancelInvitation, useEmployment } from '@/features/employment/api';
 import { formatDay, workTypeLabel } from '@/features/employment/format';
@@ -116,6 +117,7 @@ export default function OwnerHelperDetail() {
           <Text variant="body" muted>
             {t('employment.since', { date: formatDay(e.startDate) })} · {formatPhone(e.helperPhone ?? '')}
           </Text>
+          <SalaryCard employment={e} />
           <AttendanceCard employment={e} />
           <LeaveSection employment={e} today={todayIST()} />
           {timeline ? (
@@ -135,6 +137,22 @@ export default function OwnerHelperDetail() {
           ) : null}
         </>
       )}
+      {active ? (
+        <Button
+          label={t('endJob.entryOwner')}
+          variant="tertiary"
+          onPress={() =>
+            router.push({
+              pathname: '/owner/helper/[employmentId]/end',
+              params: { employmentId: e.employmentId },
+            })
+          }
+        />
+      ) : e.status === 'ended' && e.endDate ? (
+        <Text variant="body" muted>
+          {t('endJob.endedOn', { date: formatDay(e.endDate) })}
+        </Text>
+      ) : null}
 
       <ConfirmSheet
         visible={confirm === 'cancelInvite'}

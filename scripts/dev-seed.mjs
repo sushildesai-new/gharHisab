@@ -5,7 +5,8 @@
 //
 // Owner  : Asha    +91 90000 00001   code 123456
 // Helper : Lakshmi +91 90000 00003   code 123456
-// Lakshmi cooks for Asha at ₹5,000/month, Sunday off, pay by the 5th, from the 1st of this month.
+// Lakshmi cooks for Asha at ₹5,000/month, Sunday off, pay by the 5th, from the 1st of LAST month,
+// so there is a finished month to pay and settle.
 // +91 90000 00002 is left unused, for trying the invite flow from scratch.
 import { createClient } from '@supabase/supabase-js';
 import { readFileSync } from 'node:fs';
@@ -31,6 +32,9 @@ async function signIn(phone, fullName, view) {
 }
 
 const today = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10); // India date
+const lastMonth = new Date(`${today.slice(0, 8)}01T00:00:00Z`);
+lastMonth.setUTCMonth(lastMonth.getUTCMonth() - 1);
+const startDate = lastMonth.toISOString().slice(0, 10);
 const owner = await signIn('+919000000001', 'Asha', 'owner');
 const helper = await signIn('+919000000003', 'Lakshmi', 'helper');
 
@@ -39,7 +43,7 @@ const created = await owner.rpc('create_employment_with_invite', {
   p_helper_phone: '+919000000003',
   p_work_type: 'cooking',
   p_work_type_other: '',
-  p_start_date: `${today.slice(0, 8)}01`,
+  p_start_date: startDate,
   p_monthly_salary_paise: 500000,
   p_weekly_off_days: [0],
   p_payment_due_day: 5,
@@ -54,4 +58,4 @@ const accepted = await helper.rpc('respond_invitation', {
 });
 if (accepted.error) throw accepted.error;
 
-console.log('Seeded: Asha (owner, +91 90000 00001) employs Lakshmi (helper, +91 90000 00003). Code: 123456');
+console.log(`Seeded: Asha (owner, +91 90000 00001) employs Lakshmi (helper, +91 90000 00003) from ${startDate}. Code: 123456`);

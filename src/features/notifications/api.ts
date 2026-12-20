@@ -3,6 +3,7 @@ import { format, parseISO } from 'date-fns';
 import type { TFunction } from 'i18next';
 
 import { useUserId } from '@/features/auth/session';
+import { formatINR } from '@/lib/currency';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
 
@@ -58,6 +59,10 @@ const KNOWN = [
   'leave_approved',
   'leave_rejected',
   'leave_cancelled',
+  'payment_reversed',
+  'bonus_added',
+  'month_settled',
+  'employment_ended',
 ] as const;
 type KnownType = (typeof KNOWN)[number];
 
@@ -67,10 +72,15 @@ const day = (d: unknown) => (typeof d === 'string' ? format(parseISO(d), 'd MMM'
 export function notificationText(t: TFunction, n: AppNotification): string {
   const p = (n.params ?? {}) as Record<string, unknown>;
   const vars = {
+    amount: typeof p.amount === 'number' ? formatINR(p.amount, { hidePaiseIfWhole: true }) : '',
+    month: typeof p.month === 'string' ? format(parseISO(p.month), 'MMMM') : '',
     name: typeof p.helper_name === 'string' ? p.helper_name : '',
     date: day(p.date),
     range: p.start && p.end ? (p.start === p.end ? day(p.start) : `${day(p.start)} – ${day(p.end)}`) : '',
   };
+  if (n.type === 'payment_recorded') {
+    return t(p.kind === 'advance' ? 'notifications.payment_advance' : 'notifications.payment_recorded', vars);
+  }
   if (n.type === 'concern_resolved') {
     return t(
       p.kept_absent ? 'notifications.concern_resolved_absent' : 'notifications.concern_resolved_present',

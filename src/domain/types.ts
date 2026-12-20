@@ -34,4 +34,13 @@ export interface PaymentRecord {
   id: string;
   amountPaise: Paise;
   status: 'recorded' | 'reversed';
+  /** An advance is paid before the month's salary is due. It counts like any payment. */
+  kind?: 'salary' | 'advance';
+}
+
+/** An extra amount the owner adds to one month (e.g. a festival bonus). */
+export interface BonusRecord {
+  id: string;
+  amountPaise: Paise;
+  note: string;
 }

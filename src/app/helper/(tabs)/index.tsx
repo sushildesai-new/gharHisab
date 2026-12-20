@@ -1,19 +1,20 @@
-import { format, parseISO } from 'date-fns';
+import { useQueryClient } from '@tanstack/react-query';
+import { format } from 'date-fns';
 import { router } from 'expo-router';
 import { FileText, House } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppHeader, Card, EmptyState, ListRow, LoadError, Loading, MoneyText, Text } from '@/components/ui';
+import { AppHeader, Card, EmptyState, ListRow, LoadError, Loading, Text } from '@/components/ui';
 import { usePendingChangesForHelper } from '@/features/agreements/api';
 import { useProfile } from '@/features/auth/api';
 import { totalOn, useEmploymentsAs } from '@/features/employment/api';
 import { EmploymentRow } from '@/features/employment/EmploymentRow';
+import { MonthTotalsCard } from '@/features/salary/MonthTotalsCard';
 import { usePendingInvitations } from '@/features/invitations/api';
 import { InvitationCard } from '@/features/invitations/InvitationCard';
 import { formatPhone } from '@/lib/phone';
-import { formatINR } from '@/lib/currency';
 import { firstOfNextMonth, todayIST } from '@/lib/today';
 import { colors, sizes, space } from '@/theme/tokens';
 import { useRefreshOnFocus } from '@/hooks/useRefreshOnFocus';
@@ -24,7 +25,10 @@ export default function HelperHome() {
   const houses = useEmploymentsAs('helper');
   const invitations = usePendingInvitations();
   const changes = usePendingChangesForHelper();
-  useRefreshOnFocus(houses.refetch, invitations.refetch, changes.refetch);
+  const queryClient = useQueryClient();
+  useRefreshOnFocus(houses.refetch, invitations.refetch, changes.refetch, () =>
+    queryClient.invalidateQueries({ queryKey: ['salary'] }),
+  );
 
   if (houses.isPending || invitations.isPending) return <Loading />;
   if (houses.isError || invitations.isError) {
@@ -96,23 +100,13 @@ export default function HelperHome() {
 
         {active.length > 0 ? (
           <>
-            <Card>
-              <Text variant="label" muted>
-                {t('helperHome.agreedTotal')}
-              </Text>
-              <MoneyText paise={agreedTotal} />
-              {nextTotal !== agreedTotal ? (
-                <Text variant="body" color={colors.primary}>
-                  {t('employment.totalFrom', {
-                    date: format(parseISO(nextMonth), 'd MMM'),
-                    amount: formatINR(nextTotal, { hidePaiseIfWhole: true }),
-                  })}
-                </Text>
-              ) : null}
-              <Text variant="caption" muted>
-                {t('helperHome.agreedTotalHint')}
-              </Text>
-            </Card>
+            <MonthTotalsCard
+              role="helper"
+              month={todayIST().slice(0, 7)}
+              agreedTotal={agreedTotal}
+              nextTotal={nextTotal}
+              nextMonth={nextMonth}
+            />
             <Text variant="subtitle">{t('helperHome.yourHouses')}</Text>
             <Card style={styles.list}>
               {active.map((e) => (

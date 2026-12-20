@@ -1,10 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { AppHeader, LoadError, Loading, Screen, Text } from '@/components/ui';
+import { AppHeader, Button, LoadError, Loading, Screen, Text } from '@/components/ui';
 import { AgreementSection } from '@/features/agreements/AgreementSection';
 import { AttendanceCard } from '@/features/attendance/AttendanceCard';
 import { LeaveSection } from '@/features/attendance/LeaveSection';
+import { SalaryCard } from '@/features/salary/SalaryCard';
 import { useTimeline } from '@/features/agreements/useTimeline';
 import { useEmployment } from '@/features/employment/api';
 import { formatDay, workTypeLabel } from '@/features/employment/format';
@@ -38,6 +39,7 @@ export default function HelperHouseDetail() {
       </Text>
       {e.status !== 'invited' ? (
         <>
+          <SalaryCard employment={e} />
           <AttendanceCard employment={e} />
           <LeaveSection employment={e} today={todayIST()} />
         </>
@@ -60,6 +62,22 @@ export default function HelperHouseDetail() {
               }),
           }}
         />
+      ) : null}
+      {e.status === 'active' ? (
+        <Button
+          label={t('endJob.entryHelper')}
+          variant="tertiary"
+          onPress={() =>
+            router.push({
+              pathname: '/helper/house/[employmentId]/end',
+              params: { employmentId: e.employmentId },
+            })
+          }
+        />
+      ) : e.status === 'ended' && e.endDate ? (
+        <Text variant="body" muted>
+          {t('endJob.endedOn', { date: formatDay(e.endDate) })}
+        </Text>
       ) : null}
     </Screen>
   );

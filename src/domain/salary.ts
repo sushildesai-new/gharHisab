@@ -16,7 +16,14 @@
  */
 import { compareDates, daysInMonth, parseMonth, type ISODate, type ISOMonth } from './dates';
 import { describeMonth, type DayInfo } from './calendar';
-import type { AgreementVersion, AttendanceException, EmploymentPeriod, Paise, PaymentRecord } from './types';
+import type {
+  AgreementVersion,
+  AttendanceException,
+  BonusRecord,
+  EmploymentPeriod,
+  Paise,
+  PaymentRecord,
+} from './types';
 
 export interface SalaryInput {
   month: ISOMonth;
@@ -28,6 +35,8 @@ export interface SalaryInput {
   exceptions: readonly AttendanceException[];
   /** Payments recorded against this month. */
   payments: readonly PaymentRecord[];
+  /** Active bonuses for this month. They raise the payable amount. */
+  bonuses?: readonly BonusRecord[];
   /** Overpayment carried over from the previous month (≥ 0). */
   creditFromPreviousPaise?: Paise;
 }
@@ -38,6 +47,7 @@ export type ExplanationLine =
   | { key: 'partialMonth'; activeDays: number; daysInMonth: number; expectedPaise: Paise }
   | { key: 'absence'; date: ISODate; amountPaise: Paise }
   | { key: 'underReview'; date: ISODate; amountPaise: Paise }
+  | { key: 'bonus'; amountPaise: Paise; note: string }
   | { key: 'payable'; amountPaise: Paise }
   | { key: 'credit'; amountPaise: Paise }
   | { key: 'paid'; amountPaise: Paise }
@@ -57,11 +67,15 @@ export interface SalarySummary {
   /** Absences under review: shown, not deducted. */
   provisionalPaise: Paise;
   underReviewDays: number;
-  /** expected − deductions. */
+  /** Sum of this month's bonuses. */
+  bonusPaise: Paise;
+  /** expected − deductions + bonuses. */
   payablePaise: Paise;
   /** Earned up to and including today, after confirmed deductions up to today. */
   earnedToDatePaise: Paise;
   paidPaise: Paise;
+  /** The part of `paidPaise` given as advances. */
+  advancePaise: Paise;
   creditAppliedPaise: Paise;
   /** payable − paid − credit. Negative means overpaid. */
   balancePaise: Paise;
@@ -97,6 +111,8 @@ export function calculateMonth(input: SalaryInput): SalarySummary {
   assertPaise(credit, 'creditFromPreviousPaise');
   for (const a of input.agreements) assertPaise(a.monthlySalaryPaise, 'monthlySalaryPaise');
   for (const p of input.payments) assertPaise(p.amountPaise, 'payment amount');
+  const bonuses = input.bonuses ?? [];
+  for (const b of bonuses) assertPaise(b.amountPaise, 'bonus amount');
 
   const days = describeMonth({
     month: input.month,
@@ -179,11 +195,14 @@ export function calculateMonth(input: SalaryInput): SalarySummary {
 
   const expectedPaise = divRound(expectedUnits, N);
   const deductionsPaise = divRound(deductionUnits, N);
-  const payablePaise = expectedPaise - deductionsPaise;
-  const earnedToDatePaise = divRound(earnedUnitsToDate, N) - divRound(deductionUnitsToDate, N);
+  const bonusPaise = bonuses.reduce((sum, b) => sum + b.amountPaise, 0);
+  const payablePaise = expectedPaise - deductionsPaise + bonusPaise;
+  const earnedToDatePaise = divRound(earnedUnitsToDate, N) - divRound(deductionUnitsToDate, N) + bonusPaise;
   const provisionalPaise = divRound(provisionalUnits, N);
-  const paidPaise = input.payments
-    .filter((p) => p.status === 'recorded')
+  const recorded = input.payments.filter((p) => p.status === 'recorded');
+  const paidPaise = recorded.reduce((sum, p) => sum + p.amountPaise, 0);
+  const advancePaise = recorded
+    .filter((p) => p.kind === 'advance')
     .reduce((sum, p) => sum + p.amountPaise, 0);
   const balancePaise = payablePaise - paidPaise - credit;
 
@@ -191,6 +210,7 @@ export function calculateMonth(input: SalaryInput): SalarySummary {
     explanation.push({ key: 'partialMonth', activeDays, daysInMonth: N, expectedPaise });
   }
   explanation.push(...absenceLines);
+  for (const b of bonuses) explanation.push({ key: 'bonus', amountPaise: b.amountPaise, note: b.note });
   explanation.push({ key: 'payable', amountPaise: payablePaise });
   if (credit > 0) explanation.push({ key: 'credit', amountPaise: credit });
   if (paidPaise > 0) explanation.push({ key: 'paid', amountPaise: paidPaise });
@@ -209,9 +229,11 @@ export function calculateMonth(input: SalaryInput): SalarySummary {
     confirmedAbsenceDays,
     provisionalPaise,
     underReviewDays,
+    bonusPaise,
     payablePaise,
     earnedToDatePaise,
     paidPaise,
+    advancePaise,
     creditAppliedPaise: credit,
     balancePaise,
     pendingPaise: Math.max(balancePaise, 0),

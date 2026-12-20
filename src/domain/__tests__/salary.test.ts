@@ -297,3 +297,41 @@ describe('guards', () => {
     expect(() => run({ month: '2027-07', agreements: [{ ...v1, monthlySalaryPaise: 100.5 }] })).toThrow();
   });
 });
+
+describe('bonuses and advances (P4)', () => {
+  it('a bonus raises the month and appears as its own line', () => {
+    const s = run({ month: '2027-08', bonuses: [{ id: 'b1', amountPaise: RS(500), note: 'Diwali' }] });
+    expect(s.bonusPaise).toBe(RS(500));
+    expect(s.payablePaise).toBe(RS(5500));
+    expect(s.explanation).toContainEqual({ key: 'bonus', amountPaise: RS(500), note: 'Diwali' });
+  });
+  it('an advance counts as paid and is reported separately (same as the server test)', () => {
+    const s = run({
+      month: '2027-07',
+      payments: [
+        { id: 'a', amountPaise: RS(2000), status: 'recorded', kind: 'advance' },
+        { id: 'b', amountPaise: RS(1000), status: 'recorded', kind: 'salary' },
+      ],
+    });
+    expect(s.paidPaise).toBe(RS(3000));
+    expect(s.advancePaise).toBe(RS(2000));
+    expect(s.pendingPaise).toBe(RS(2000));
+  });
+  it('a reversed advance does not count', () => {
+    const s = run({
+      month: '2027-07',
+      payments: [{ id: 'a', amountPaise: RS(2000), status: 'reversed', kind: 'advance' }],
+    });
+    expect(s.paidPaise).toBe(0);
+    expect(s.advancePaise).toBe(0);
+  });
+  it('bonus + advance + credit together: ₹5,000 + ₹500 − ₹2,000 − ₹200 credit = ₹3,300', () => {
+    const s = run({
+      month: '2027-08',
+      bonuses: [{ id: 'b1', amountPaise: RS(500), note: 'Festival' }],
+      payments: [{ id: 'a', amountPaise: RS(2000), status: 'recorded', kind: 'advance' }],
+      creditFromPreviousPaise: RS(200),
+    });
+    expect(s.pendingPaise).toBe(RS(3300));
+  });
+});
